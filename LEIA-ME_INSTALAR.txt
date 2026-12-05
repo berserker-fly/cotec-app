@@ -3,24 +3,27 @@ C.O.T.E.C — INSTALAÇÃO NO CELULAR (Android e iPhone/iPad)
 O QUE É: aplicativo instalável (PWA). Depois de instalado abre em tela cheia, com ícone próprio, e funciona SEM internet.
 
 PASSO 1 — COLOCAR ONLINE (uma única vez, pela TI/responsável)
-Envie TODOS os arquivos desta pasta (index.html, manifest.webmanifest, sw.js e a pasta icons) para um endereço seguro HTTPS,
+Envie TODOS os arquivos desta pasta (index.html, instalar.html, manifest.webmanifest, sw.js e a pasta icons) para um endereço seguro HTTPS,
 por exemplo: GitHub Pages, Netlify, Cloudflare Pages, Firebase Hosting ou o servidor/domínio da empresa.
 É obrigatório HTTPS (o celular não instala PWA por http comum nem por arquivo local).
 Mantenha os arquivos na mesma pasta do site.
 
-PASSO 2 — INSTALAR NO ANDROID (Chrome)
-1. Abra o endereço do aplicativo no Chrome.
-2. Toque no menu (⋮) > "Instalar aplicativo" (ou "Adicionar à tela inicial").
-3. Confirme. O ícone C.O.T.E.C aparece na tela inicial.
+PASSO 2 — LINK DE INSTALAÇÃO (envie este link ao time)
+   https://SEU-ENDERECO/instalar.html
+A página detecta o aparelho:
+- Android (Chrome, Edge, Samsung Internet, Opera): botão "Instalar C.O.T.E.C" — toque e confirme "Instalar".
+- iPhone/iPad (Safari): guia de 3 passos (Compartilhar > Adicionar à Tela de Início). A Apple não permite instalação por botão.
+- Firefox (Android) e outros: guia com os passos do próprio navegador.
+Dentro do aplicativo também aparece o botão "Instalar app" enquanto ele ainda não está instalado.
 
-PASSO 2 — INSTALAR NO iPHONE/iPAD (Safari — precisa ser o Safari)
-1. Abra o endereço no Safari.
-2. Toque em Compartilhar (quadrado com seta) > "Adicionar à Tela de Início" > Adicionar.
+PASSO 3 — INSTALAÇÃO MANUAL (se preferir sem a página de instalação)
+Android (Chrome): menu (3 pontos) > "Instalar aplicativo".
+iPhone/iPad (Safari): Compartilhar > "Adicionar à Tela de Início" > Adicionar.
 
 DEPOIS DE INSTALADO
 - Abra uma vez com internet para o aplicativo guardar tudo; depois funciona offline.
 - Permita a localização (GPS) quando o aparelho pedir.
 - Os dados ficam NO APARELHO (criptografados). Faça backup periodicamente (Admin > Backup), principalmente no iPhone,
   pois o iOS pode apagar dados de apps que ficam muito tempo sem uso. Desinstalar o app ou limpar dados do navegador apaga os dados locais.
-- Para atualizar: publique o novo index.html e aumente a versão em sw.js (const V='cotec-v1' -> 'cotec-v2').
+- Para atualizar: publique o novo index.html e aumente a versão em sw.js (const V='cotec-v2' -> 'cotec-v3').
 - O mapa de satélite precisa de internet; sem ela o app usa o mapa esquemático.

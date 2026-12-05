@@ -1,0 +1,60 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Instalar C.O.T.E.C</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="theme-color" content="#0B1020">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="C.O.T.E.C"><meta name="mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;margin:0}html,body{min-height:100%}body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#e8eefc;background:#0B1020;background-image:radial-gradient(700px 480px at 85% 0,rgba(124,58,237,.3),transparent 60%),radial-gradient(600px 460px at 0 100%,rgba(34,211,238,.16),transparent 60%);display:flex;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 18px 40px}
+main{width:100%;max-width:460px;text-align:center;padding-top:18px}
+.ic{width:112px;height:112px;border-radius:26px;box-shadow:0 0 50px rgba(34,211,238,.45);margin:0 auto 18px;display:block}
+h1{font-size:32px;letter-spacing:.04em;color:#22D3EE}.sub{color:#b4c2e0;margin:6px 0 22px;font-size:16px}
+.btn{display:block;width:100%;padding:18px 16px;border:0;border-radius:16px;font-family:inherit;font-weight:700;font-size:19px;line-height:1.2;color:#06111f;background:linear-gradient(135deg,#22D3EE,#2F7BFF);box-shadow:0 10px 30px rgba(34,211,238,.35);cursor:pointer;text-decoration:none;margin:0 0 12px}
+.btn[disabled]{opacity:.5}.btn.sec{background:rgba(255,255,255,.08);color:#e8eefc;box-shadow:none;border:1px solid rgba(255,255,255,.2);font-weight:600;font-size:16px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:18px 18px 8px;text-align:left;margin:14px 0}
+.card h2{font-size:17px;margin-bottom:10px;color:#fff}ol{padding-left:0;list-style:none;counter-reset:s}li{counter-increment:s;position:relative;padding:0 0 12px 40px;line-height:1.4;color:#d5def5;font-size:16px}
+li:before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#22D3EE;color:#06111f;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ok{color:#A3E635;font-weight:700;font-size:18px;margin:10px 0 16px}.mut{color:#8ea0c4;font-size:13px;margin-top:20px;line-height:1.5}.hide{display:none!important}b{color:#fff}
+.sh{display:inline-block;width:20px;height:20px;vertical-align:-4px}.key{background:rgba(255,255,255,.12);padding:1px 8px;border-radius:7px;font-weight:600}
+</style></head><body><main>
+<img class="ic" src="icons/icon-192.png" alt="C.O.T.E.C">
+<h1>C.O.T.E.C</h1><p class="sub">Controle técnico de auditoria de campo</p>
+
+<div id="done" class="hide"><p class="ok">&#10003; Aplicativo já instalado neste aparelho</p><a class="btn" href="index.html">Abrir C.O.T.E.C</a></div>
+
+<div id="inst" class="hide"><button class="btn" id="go">Instalar C.O.T.E.C</button><p class="mut" style="margin-top:0">Toque, depois confirme em <b>Instalar</b>. O app fica na tela inicial e funciona sem internet.</p></div>
+
+<div id="ok2" class="hide"><p class="ok">&#10003; Instalado com sucesso!</p><p class="sub">Abra o C.O.T.E.C pelo ícone na tela inicial.</p><a class="btn sec" href="index.html">Ou abrir agora aqui</a></div>
+
+<div id="ios" class="card hide"><h2>Instalar no iPhone / iPad</h2><ol>
+<li>Toque no botão <b>Compartilhar</b> <svg class="sh" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 11v9h14v-9"/></svg> (parte de baixo da tela do Safari).</li>
+<li>Role e toque em <b>Adicionar à Tela de Início</b>.</li>
+<li>Toque em <b>Adicionar</b>. O ícone C.O.T.E.C aparece na tela inicial.</li></ol></div>
+
+<div id="iosnosafari" class="card hide"><h2>Abra no Safari</h2><p style="padding-bottom:12px;line-height:1.45;color:#d5def5">Neste navegador o iPhone pode não oferecer a instalação. Copie o endereço, abra o <b>Safari</b>, cole e siga os passos de instalação.</p><button class="btn sec" id="copy">Copiar endereço</button></div>
+
+<div id="ff" class="card hide"><h2>Instalar no Firefox (Android)</h2><ol><li>Toque no menu <span class="key">&#8942;</span> (três pontinhos).</li><li>Toque em <b>Instalar</b> (ou <b>Adicionar à tela inicial</b>).</li><li>Confirme em <b>Adicionar</b>.</li></ol></div>
+
+<div id="gen" class="card hide"><h2>Instalar manualmente</h2><ol><li>Abra o menu do navegador (<span class="key">&#8942;</span> ou <span class="key">&#9776;</span>).</li><li>Toque em <b>Instalar aplicativo</b>, <b>Adicionar à tela inicial</b> ou <b>Adicionar página a</b>.</li><li>Confirme.</li></ol><p class="mut" style="margin:0 0 12px">Se a opção não aparecer, abra este endereço no <b>Chrome</b> (Android) ou no <b>Safari</b> (iPhone).</p></div>
+
+<div id="desk" class="card hide"><h2>No computador</h2><ol><li>No <b>Chrome</b> ou <b>Edge</b>, clique no ícone de instalar na barra de endereço, ou em menu &gt; <b>Instalar C.O.T.E.C</b>.</li><li>No Firefox e no Safari, use como site: <a href="index.html" style="color:#22D3EE">abrir aplicativo</a>.</li></ol></div>
+
+<a class="btn sec hide" id="open" href="index.html">Abrir sem instalar</a>
+<p class="mut">Depois de instalar, abra o app uma vez com internet. Os dados ficam somente no seu aparelho, protegidos por senha. Faça backup em Admin &gt; Backup.</p>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},show=function(i){$(i).classList.remove('hide')},hide=function(i){$(i).classList.add('hide')};
+var ua=navigator.userAgent||'',iOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+var android=/Android/i.test(ua),firefox=/Firefox|FxiOS/.test(ua),safari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|Chrome|Android/.test(ua);
+var dp=null;
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;hide('gen');hide('ff');hide('desk');show('inst')});
+addEventListener('appinstalled',function(){dp=null;hide('inst');hide('gen');hide('ff');hide('desk');show('ok2')});
+$('go').onclick=function(){if(!dp)return;var p=dp;dp=null;$('go').disabled=true;p.prompt();if(p.userChoice)p.userChoice.then(function(c){hide('inst');if(c&&c.outcome==='accepted'){show('ok2')}else{show('inst');$('go').disabled=false}})};
+$('copy').onclick=function(){var u=location.href.split('#')[0].replace(/instalar\.html.*$/,'');try{navigator.clipboard.writeText(u).then(function(){$('copy').textContent='Endereço copiado!'},function(){$('copy').textContent=u})}catch(e){$('copy').textContent=u}};
+if(standalone){show('done');return}
+if(iOS){if(safari)show('ios');else show('iosnosafari');show('open');return}
+if(firefox&&android){show('ff');show('open');return}
+if(android||/Mobile/.test(ua)){setTimeout(function(){if(!dp){show('gen');show('open')}},2500);return}
+setTimeout(function(){if(!dp){show('desk');show('open')}},1500);
+})();
+</script></body></html>
