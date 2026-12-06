@@ -192,6 +192,17 @@ th{background:#0d1526}:root[data-theme=light] th{background:var(--card)}
 
 /* modo leve (celular): sem animações infinitas nem brilhos animados */
 .lowfx .ck *,.lowfx .ck *::before,.lowfx .ck *::after{animation:none!important}.lowfx .heat{display:none}.lowfx .card,.lowfx .sec,.lowfx .dc,.lowfx .kpi,.lowfx .tent,.lowfx .mbox{box-shadow:none!important}
+/* rede do local (diagnóstico) */
+.ndrd{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}.ndrd h4{margin:0 0 4px}
+.ndrl{display:grid;gap:6px;margin:6px 0}.ndri{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:6px 8px}.ndri.on{border-color:var(--pri2,#27e1ff)}
+.ndri .chk{flex:1;margin:0}.ndra{display:grid;gap:4px}.ndcf{margin-top:10px;padding:8px;border:1px dashed var(--line);border-radius:10px}
+/* ditado e registro por áudio */
+.mbox.audbox{max-width:520px;width:100%;max-height:92dvh;overflow:auto}
+.audm h3{margin:0 0 6px}.audt{font-size:44px;text-align:center;margin:8px 0}.audlv{height:10px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;margin:6px 0}
+.audlv i{display:block;height:100%;width:0;background:linear-gradient(90deg,#34e0a0,#27e1ff);transition:width .12s}
+.audm textarea{width:100%}.audm .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.audm .row .btn{flex:1 1 120px}
+.audl h4{margin:14px 0 6px}.audi{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.audbt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.audbt .btn{min-height:44px;flex:1 1 90px}
+.audp{margin-top:6px}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="C.O.T.E.C"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body>
 <div id="auth" class="hide"></div>
 <div id="shell" class="hide"><header class="top"><div class="brand"><i></i><div><b>C.O.T.E.C</b><small>Controle técnico de auditoria de campo</small></div></div><span id="net" class="chip"></span><button class="ibtn w" onclick="A.theme()" aria-label="Alternar modo escuro">◐</button><button class="ibtn w" id="who" onclick="A.menu()"></button></header><main id="view"></main><nav id="nav"></nav></div>
@@ -341,11 +352,11 @@ const S={user:null,vault:null,users:[],cfg:null,aud:[],imp:[],view:'list',draft:
 /* ---------- UI básica ---------- */
 function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms)}
 function modal(h,cls=''){const m=$('#modal');m.innerHTML=`<div class="mbk" onclick="if(event.target===this&&!this.dataset.lock)closeModal()"><div class="mbox ${cls}">${h}</div></div>`;m.classList.add('on');return m}
-function closeModal(){typeof GM!=='undefined'&&GM.modalOff();const m=$('#modal');m.classList.remove('on');m.innerHTML=''}
+function closeModal(){typeof GM!=='undefined'&&GM.modalOff();typeof AUD!=='undefined'&&AUD.modalOff();const m=$('#modal');m.classList.remove('on');m.innerHTML=''}
 function ask(msg,ok='Confirmar',danger=false){return new Promise(res=>{modal(`<p>${msg}</p><div class="row"><button class="btn" id="aN">Cancelar</button><button class="btn ${danger?'danger':'pri'}" id="aY">${ok}</button></div>`);$('#aN').onclick=()=>{closeModal();res(false)};$('#aY').onclick=()=>{closeModal();res(true)}})}
 /* ---------- IndexedDB ---------- */
 const IDB={db:null,
- open(){return new Promise((res,rej)=>{const r=indexedDB.open('cristal_auditoria',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('kv');for(const s of['aud','foto','ass','imp']){const o=d.createObjectStore(s,{keyPath:'id'});if(s==='foto'||s==='ass')o.createIndex('aud','aud')}d.createObjectStore('log',{keyPath:'n',autoIncrement:true})};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+ open(){return new Promise((res,rej)=>{const r=indexedDB.open('cristal_auditoria',2);r.onupgradeneeded=()=>{const d=r.result,ex=n=>d.objectStoreNames.contains(n);if(!ex('kv'))d.createObjectStore('kv');for(const s of['aud','foto','ass','imp','audio']){if(ex(s))continue;const o=d.createObjectStore(s,{keyPath:'id'});if(s==='foto'||s==='ass'||s==='audio')o.createIndex('aud','aud')}if(!ex('log'))d.createObjectStore('log',{keyPath:'n',autoIncrement:true})};r.onblocked=()=>{try{toast('Feche as outras janelas do app para atualizar o banco de dados.',6000)}catch(e){}};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
  tx(s,m,fn){return new Promise((res,rej)=>{const t=this.db.transaction(s,m);const rq=fn(t.objectStore(s));t.oncomplete=()=>res(rq&&'result' in rq?rq.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
  get(s,k){return this.tx(s,'readonly',st=>st.get(k))},put(s,v,k){return this.tx(s,'readwrite',st=>k===undefined?st.put(v):st.put(v,k))},
  del(s,k){return this.tx(s,'readwrite',st=>st.delete(k))},all(s){return this.tx(s,'readonly',st=>st.getAll())},byAud(s,a){return this.tx(s,'readonly',st=>st.index('aud').getAll(a))},clear(s){return this.tx(s,'readwrite',st=>st.clear())}};
@@ -463,7 +474,7 @@ function tabInf(a){return`<div class="sec"><h3>Dados Técnicos</h3>${inp('tipo',
  <div class="sec"><h3>Equipamento Instalado</h3>${inp('eq.marca','Marca')}${inp('eq.modelo','Modelo')}${inp('eq.serie','Número de Série',{after:'<button class="ibtn" title="Ler código de barras" onclick="A.scan(\'eq.serie\')">▦</button>'})}</div>
  ${secRetirada(a)}${ND.sec(a)}
  <div class="sec">${fld('qualidade','Qualidade do Serviço',pick('qualidade',QUALIDADES))}${fld('resultado','Resultado da Auditoria',pick('resultado',RESULTADOS,RESC))}
- ${fld('obs','Observações Técnicas',`<textarea rows="5" ${ro()?'disabled':''} id="obsT" oninput="A.set('obs',this.value)" placeholder="Digite ou use o microfone">${esc(a.obs)}</textarea>${ro()?'':'<button class="btn" onclick="A.voz(\'obsT\',\'obs\')">🎤 Ditar observação</button>'}`)}</div>`}
+ ${fld('obs','Observações Técnicas',`<textarea rows="5" ${ro()?'disabled':''} id="obsT" oninput="A.set('obs',this.value)" placeholder="Digite ou use o microfone">${esc(a.obs)}</textarea>${ro()?'':'<button class="btn" onclick="A.voz(\'obsT\',\'obs\')">🎤 Ditar observação</button><button class="btn" onclick="A.audio()">🎙 Registrar por áudio</button>'}`)}${AUD.list(a)}</div>`}
 /* fotos */
 async function loadPhotos(){S.photos.forEach(p=>URL.revokeObjectURL(p.url));S.photos=[];const rows=await IDB.byAud('foto',S.draft.id);for(const r of rows){const m=await decJ(r.m),b=await decB(r.b);S.photos.push({id:r.id,m,url:URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))})}S.photos.sort((x,y)=>x.m.ts.localeCompare(y.m.ts))}
 function tabFot(a){const full=(a.nFotos||0)>=MAXF;return`<div class="sec"><h3>Evidências Fotográficas <span class="mut" id="fcnt">${a.nFotos||0}/${MAXF}</span></h3>${ro()?'':`<div class="row"><label class="btn pri big ${full?'dis':''}">📷 Câmera<input type="file" accept="image/*" capture="environment" hidden ${full?'disabled':''} onchange="A.fotos(this,'camera')"></label><label class="btn big ${full?'dis':''}">🖼 Galeria<input type="file" accept="image/*" multiple hidden ${full?'disabled':''} onchange="A.fotos(this,'galeria')"></label></div>`}
@@ -577,15 +588,15 @@ async function confirmarImport(){const p=S.prev;if(!p)return;const sel=$('#impTe
  const v=p.rows.filter(r=>!r.er.length).length,h={...p.h,status:'CONFIRMADA',validas:v,invalidas:p.rows.length-v,criadas:n};await IDB.put('imp',h);S.imp.unshift(h);await logA('IMPORTACAO','importacao',h.id,{arquivo:h.arq,criadas:n});S.prev=null;$('#prev').innerHTML=`<div class="gst gok">✔ ${n} atendimento(s) criado(s).${sem?` ${sem} linha(s) sem técnico foram ignoradas.`:''}</div>`;$('#hist').innerHTML=histHtml()}
 /* ---------- exportação ---------- */
 const gpsTxt=a=>{const s=gpsEval(a);return{s:s.status,d:s.dist==null?null:Math.round(s.dist*10)/10}};
-async function thumb(bytes,mime,max,q=.75){const bm=await createImageBitmap(new Blob([bytes],{type:mime})),sc=Math.min(1,max/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*sc)),h=Math.max(1,Math.round(bm.height*sc)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h);bm.close&&bm.close();const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return{jpeg:new Uint8Array(await b.arrayBuffer()),w,h}}
+async function thumb(bytes,mime,max,q=.75){let bm;try{bm=await createImageBitmap(new Blob([bytes],{type:mime}))}catch(e){const c0=document.createElement('canvas');c0.width=160;c0.height=100;const x0=c0.getContext('2d');x0.fillStyle='#e5e7eb';x0.fillRect(0,0,160,100);x0.fillStyle='#6b7280';x0.font='13px sans-serif';x0.textAlign='center';x0.fillText('Imagem indisponível',80,54);const b0=await new Promise(r=>c0.toBlob(r,'image/jpeg',.7));try{SAFE&&SAFE.log&&SAFE.log('FOTO_ILEGIVEL')}catch(_){}return{jpeg:new Uint8Array(await b0.arrayBuffer()),w:160,h:100}}const sc=Math.min(1,max/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*sc)),h=Math.max(1,Math.round(bm.height*sc)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h);bm.close&&bm.close();const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return{jpeg:new Uint8Array(await b.arrayBuffer()),w,h}}
 async function mediaDe(a){const fs=[],ss=[];for(const r of await IDB.byAud('foto',a.id))fs.push({m:await decJ(r.m),b:await decB(r.b)});for(const r of await IDB.byAud('ass',a.id))ss.push({tipo:r.tipo,m:await decJ(r.m),b:await decB(r.b)});fs.sort((x,y)=>x.m.ts.localeCompare(y.m.ts));return{fs,ss}}
-async function gerarXlsx(list,prog){const H=['ID Atendimento','ID Cliente','Nome do Cliente','Cidade','Bairro','Endereço','Telefone','Data da Auditoria','Hora da Auditoria','Técnico Responsável','Status Atendimento','Tentativas de contato','Tipo de atendimento','Tecnologia','Marca','Modelo','Número de Série','Qualidade do Serviço','Resultado da Auditoria','Observações Técnicas','Latitude','Longitude','Precisão GPS (m)','Data/Hora da captura GPS','Validação GPS','Distância do endereço (m)','Fotos','Assinatura do cliente','Assinatura do técnico','Diagnóstico de rede'];
+async function gerarXlsx(list,prog){const H=['ID Atendimento','ID Cliente','Nome do Cliente','Cidade','Bairro','Endereço','Telefone','Data da Auditoria','Hora da Auditoria','Técnico Responsável','Status Atendimento','Tentativas de contato','Tipo de atendimento','Tecnologia','Marca','Modelo','Número de Série','Qualidade do Serviço','Resultado da Auditoria','Observações Técnicas','Latitude','Longitude','Precisão GPS (m)','Data/Hora da captura GPS','Validação GPS','Distância do endereço (m)','Fotos','Assinatura do cliente','Assinatura do técnico','Diagnóstico de rede','Áudios do técnico'];
  const R=[H],T=[['ID Atendimento','ID Cliente','Nº','Data/Hora da tentativa','Observação']],F=[['ID Atendimento','ID Cliente','Foto','Data/Hora','Origem','Latitude','Longitude']],G=[['ID Atendimento','ID Cliente','Tipo','Assinada em','Imagem']],fi=[],gi=[],fh={},gh={};let i=0;
- for(const a of list){prog&&prog(++i,list.length);const g=gpsTxt(a),c=a.cliente;R.push([a.id,c.id,c.nome,c.cidade,c.bairro,c.endereco,c.telefone,a.data,a.hora,a.tecnico.nome,a.status,a.tentQtd,a.tipo,a.tecnologia,a.eq.marca,a.eq.modelo,a.eq.serie,a.qualidade,a.resultado,a.obs,a.gps?a.gps.lat:null,a.gps?a.gps.lon:null,a.gps?Math.round(a.gps.prec):null,a.gps?a.gps.ts:'',g.s,g.d,a.nFotos||0,a.ass.CLIENTE?fdh(a.ass.CLIENTE):'',a.ass.TECNICO?fdh(a.ass.TECNICO):'',ND.txt(a,' | ')]);
+ for(const a of list){prog&&prog(++i,list.length);const g=gpsTxt(a),c=a.cliente;R.push([a.id,c.id,c.nome,c.cidade,c.bairro,c.endereco,c.telefone,a.data,a.hora,a.tecnico.nome,a.status,a.tentQtd,a.tipo,a.tecnologia,a.eq.marca,a.eq.modelo,a.eq.serie,a.qualidade,a.resultado,a.obs,a.gps?a.gps.lat:null,a.gps?a.gps.lon:null,a.gps?Math.round(a.gps.prec):null,a.gps?a.gps.ts:'',g.s,g.d,a.nFotos||0,a.ass.CLIENTE?fdh(a.ass.CLIENTE):'',a.ass.TECNICO?fdh(a.ass.TECNICO):'',ND.txt(a,' | '),AUD.txt(a)]);
   a.tentativas.forEach((t,k)=>T.push([a.id,c.id,k+1,t.dh,t.obs]));const md=await mediaDe(a);
   for(const f of md.fs){const r=F.length,th=await thumb(f.b,'image/jpeg',150,.7);F.push([a.id,c.id,'',f.m.ts,f.m.origem,f.m.lat,f.m.lon]);fi.push({row:r,col:2,jpeg:th.jpeg,w:th.w,h:th.h});fh[r]=th.h+6}
   for(const s of md.ss){const r=G.length,th=await thumb(s.b,'image/png',180,.8);G.push([a.id,c.id,s.tipo,s.m.ts,'']);gi.push({row:r,col:4,jpeg:th.jpeg,w:th.w,h:th.h});gh[r]=th.h+6}}
- return LIB.xlsxWrite([{name:'Auditorias',rows:R,widths:[38,12,28,18,16,28,16,14,12,22,16,12,20,14,12,12,18,16,20,40,12,12,12,22,18,14,8,20,20,60]},{name:'Tentativas',rows:T,widths:[38,12,6,24,50]},{name:'Fotos',rows:F,widths:[38,12,24,22,10,12,12],images:fi,rowHeights:fh},{name:'Assinaturas',rows:G,widths:[38,12,10,24,28],images:gi,rowHeights:gh}])}
+ return LIB.xlsxWrite([{name:'Auditorias',rows:R,widths:[38,12,28,18,16,28,16,14,12,22,16,12,20,14,12,12,18,16,20,40,12,12,12,22,18,14,8,20,20,60,24]},{name:'Tentativas',rows:T,widths:[38,12,6,24,50]},{name:'Fotos',rows:F,widths:[38,12,24,22,10,12,12],images:fi,rowHeights:fh},{name:'Assinaturas',rows:G,widths:[38,12,10,24,28],images:gi,rowHeights:gh}])}
 const payloadRow=a=>({id:a.cliente.id,nome:a.cliente.nome,cidade:a.cliente.cidade,bairro:a.cliente.bairro,endereco:a.cliente.endereco,telefone:a.cliente.telefone,data:a.data,hora:a.hora,status:a.status,tecnico:a.tecnico.user});
 async function gerarPdf(list,prog){const pdf=new LIB.Pdf({title:'Relatório de Auditorias - C.O.T.E.C',payload:JSON.stringify({v:1,kind:'cristal-auditorias',auditorias:list.map(payloadRow)})}),e=S.ex;
  pdf.text(pdf.M,pdf.y,'C.O.T.E.C',20,true,[11,61,145]);pdf.y+=28;pdf.para('Relatório de Auditorias Técnicas',{size:14,bold:true});pdf.para(`Gerado em ${fdh(iso())} por ${S.user.nome} (${perfilNome[S.user.perfil]}) · ${list.length} atendimento(s)`,{size:9,color:[90,90,90]});
@@ -593,7 +604,7 @@ async function gerarPdf(list,prog){const pdf=new LIB.Pdf({title:'Relatório de A
  const ok=list.filter(a=>a.resultado),conf=ok.filter(a=>a.resultado==='Conforme').length;pdf.heading('Resumo');pdf.table(['Status','Quantidade'],STATUS.map(s=>[s,list.filter(a=>a.status===s).length]),[300,215]);
  pdf.kv([['Taxa de conformidade',ok.length?(conf/ok.length*100).toFixed(1).replace('.',',')+'% ('+conf+' de '+ok.length+' avaliadas)':'—'],['Tentativas de contato (total)',String(list.reduce((s,a)=>s+a.tentQtd,0))]],170);
  let i=0;for(const a of list){prog&&prog(++i,list.length);pdf.newPage();const c=a.cliente,g=gpsEval(a);pdf.heading(`${c.nome} · ID ${c.id}`,13);
-  pdf.kv([['Data / Hora',fdata(a.data)+' '+a.hora],['Status',a.status],['Técnico responsável',a.tecnico.nome],['Cidade / Bairro',(c.cidade||'-')+' / '+(c.bairro||'-')],['Endereço',c.endereco],['Telefone',c.telefone],['Tipo / Tecnologia',(a.tipo||'-')+' / '+(a.tecnologia||'-')],['Equipamento',[a.eq.marca,a.eq.modelo].filter(Boolean).join(' ')+(a.eq.serie?' · série '+a.eq.serie:'')],['Equipamentos retirados',retTxt(a)],['Diagnóstico de rede',ND.txt(a)||'Não realizado'],['Qualidade / Resultado',(a.qualidade||'-')+' / '+(a.resultado||'-')],
+  pdf.kv([['Data / Hora',fdata(a.data)+' '+a.hora],['Status',a.status],['Técnico responsável',a.tecnico.nome],['Cidade / Bairro',(c.cidade||'-')+' / '+(c.bairro||'-')],['Endereço',c.endereco],['Telefone',c.telefone],['Tipo / Tecnologia',(a.tipo||'-')+' / '+(a.tecnologia||'-')],['Equipamento',[a.eq.marca,a.eq.modelo].filter(Boolean).join(' ')+(a.eq.serie?' · série '+a.eq.serie:'')],['Equipamentos retirados',retTxt(a)],['Diagnóstico de rede',ND.txt(a)||'Não realizado'],['Áudios do técnico',AUD.txt(a)||'Nenhum'],['Qualidade / Resultado',(a.qualidade||'-')+' / '+(a.resultado||'-')],
    ['Geolocalização',a.gps?`${a.gps.lat.toFixed(6)}, ${a.gps.lon.toFixed(6)} (±${Math.round(a.gps.prec)} m) em ${fdh(a.gps.ts)} · ${g.status}${g.dist!=null?' · '+Math.round(g.dist)+' m do endereço':''}`:'Não capturada'],['Observações técnicas',a.obs]]);
   pdf.para(`Tentativas de contato: ${a.tentQtd}`,{size:11,bold:true});if(a.tentativas.length)pdf.table(['Data/Hora','Observação'],a.tentativas.map(t=>[fdh(t.dh),t.obs]),[130,385]);
   const md=await mediaDe(a);if(md.fs.length){pdf.para(`Evidências fotográficas (${md.fs.length})`,{size:11,bold:true});const W=(pdf.W-2*pdf.M-20)/3;let row=[];const flush=()=>{if(!row.length)return;const h=Math.max(...row.map(r=>r.h))+22;pdf.need(h);let x=pdf.M;for(const r of row){pdf.image(r.t.jpeg,r.t.w,r.t.h,x,pdf.y,r.w,r.h);pdf.text(x,pdf.y+r.h+2,fdh(r.m.ts)+(r.m.lat!=null?' · '+r.m.lat.toFixed(4)+','+r.m.lon.toFixed(4):''),6.5,false,[90,90,90]);x+=W+10}pdf.y+=h;row=[]};
@@ -922,6 +933,7 @@ const WAPP=(()=>{
    ...(retList(a).length?retList(a).map((r,i)=>`${i+1}) ${[r.tipo,r.marca,r.modelo].filter(Boolean).join(' ')||'Equipamento'}${r.serie?' · série '+r.serie:''}${r.estado?' · '+r.estado:''}${r.obs?' · '+r.obs:''}`):['Nenhum equipamento retirado']),
    '',
    ...(a.diag&&ND.txt(a)?['*Diagnóstico de rede*',ND.txt(a),'']:[]),
+   ...(AUD.txt(a)?['*Áudios do técnico*',AUD.txt(a)+' (os áudios ficam no aparelho; compartilhe pelo botão Compartilhar)','']:[]),
    `*Registro fotográfico* (${fotos.length})`,
    ...(fotos.length?fotos.map((m,i)=>`${i+1}) ${fdhs(m.ts)} · ${loc(m,link)}${m.origem?' · '+m.origem:''}`):['Nenhuma foto registrada'])
   ].join('\n');
@@ -935,6 +947,116 @@ const WAPP=(()=>{
    if(!navigator.canShare||!navigator.canShare({files}))return toast('Este aparelho/navegador não permite compartilhar imagens direto. Envie as fotos pela galeria.');
    await navigator.share({files,title:'Fotos '+osCode(a),text:texto(a,md.fs.map(x=>x.m))})}catch(e){if(e&&e.name!=='AbortError')toast('Não foi possível compartilhar: '+((e&&e.message)||'erro'))}}
  return{texto,metas,enviar,fotos}})();
+
+/* =====================================================================
+   DITADO + REGISTRO POR ÁUDIO (Observações Técnicas)
+   - Ditar: reconhecimento de voz do navegador (precisa de internet), com pedido explícito de
+     permissão do microfone, texto ao vivo editável e mensagens claras de erro.
+   - Registrar por áudio: grava com MediaRecorder, guarda CRIPTOGRAFADO no aparelho (store
+     'audio', mesma proteção das fotos) e funciona sem internet.
+   - Campo aditivo no atendimento: a.audios = [{id,ts,dur,size,tx}] (ausente = nenhum).
+   - Transcrição ao vivo junto da gravação é uma TENTATIVA (internet + aparelho que permita
+     usar o microfone nas duas coisas); se não funcionar, fica só o áudio.
+   ===================================================================== */
+const AUD=(()=>{
+ const MAXS=600,MAXN=10,MAXR=25;
+ const SRC=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+ const mmss=s=>{s=Math.max(0,Math.round(s||0));return pad(Math.floor(s/60))+':'+pad(s%60)};
+ const MICHELP='Para liberar: toque no cadeado ao lado do endereço > Permissões > Microfone > Permitir. No app instalado: Configurações do Android > Apps > C.O.T.E.C > Permissões > Microfone.';
+ const errMic=e=>{const n=e&&e.name;if(n==='NotAllowedError'||n==='SecurityError')return'Microfone bloqueado. '+MICHELP;if(n==='NotFoundError'||n==='OverconstrainedError')return'Nenhum microfone encontrado neste aparelho.';if(n==='NotReadableError'||n==='AbortError')return'O microfone está em uso por outro aplicativo. Feche-o e tente de novo.';return'Não foi possível acessar o microfone'+(n?' ('+n+')':'')+'.'};
+ const pickMime=()=>{if(!window.MediaRecorder)return null;for(const m of['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus']){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return''};
+ const ext=m=>/mp4/.test(m||'')?'m4a':/ogg/.test(m||'')?'ogg':'webm';
+ const lock=()=>{const b=document.querySelector('#modal .mbk');if(b)b.dataset.lock='1'};
+ const setSt=t=>{const e=document.getElementById('audSt');if(e)e.textContent=t};
+ /* ---------------- ditado ---------------- */
+ let D=null;
+ const srMsg=e=>({'not-allowed':'Microfone bloqueado. '+MICHELP,'service-not-allowed':'O navegador não permitiu o reconhecimento de voz neste aparelho. Use "Registrar por áudio".',network:'O reconhecimento de voz do Chrome precisa de internet. Sem internet, use "Registrar por áudio".','no-speech':'Não ouvi nada. Fale mais perto do microfone.','audio-capture':'Nenhum microfone disponível ou em uso por outro app.',aborted:''})[e]||('Erro no reconhecimento de voz ('+e+').');
+ function stopDict(){if(!D)return;const d=D;d.on=false;try{d.r&&d.r.stop()}catch(e){}}
+ async function ditar(id,path){const SR=SRC();
+  if(!SR)return toast('Este navegador não tem ditado por voz. Use "Registrar por áudio" para gravar a narração.',6000);
+  if(!navigator.onLine)return toast('Sem internet: o ditado do Chrome precisa de conexão. Use "Registrar por áudio", que funciona offline.',6000);
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}catch(e){return toast(errMic(e),9000)}}
+  modal(`<div class="audm"><h3>🎤 Ditando a observação</h3><div class="audlv"><i id="audLv"></i></div><p id="audSt" class="mut">Preparando o microfone…</p>
+   <textarea id="audTx" rows="6" placeholder="O texto aparece aqui enquanto você fala"></textarea>
+   <div class="row"><button class="btn" id="audX">Cancelar</button><button class="btn" id="audP">⏹ Parar de ouvir</button><button class="btn pri" id="audOk">Inserir na observação</button></div></div>`,'audbox');lock();
+  const tx=document.getElementById('audTx');D={on:true,final:'',n:0,r:null};const d=D;
+  const ins=()=>{const t=(tx.value||'').trim();stopDict();D=null;closeModal();if(!t)return toast('Nenhum texto para inserir.');const el=document.getElementById(id);if(!el)return;el.value=(el.value?el.value.replace(/\s+$/,'')+' ':'')+t;A.set(path,el.value);toast('Texto inserido na observação.')};
+  document.getElementById('audX').onclick=()=>{stopDict();D=null;closeModal()};
+  document.getElementById('audP').onclick=()=>{stopDict();setSt('Parado. Edite o texto se precisar e toque em Inserir.')};
+  document.getElementById('audOk').onclick=ins;
+  const go=()=>{if(!d.on||D!==d)return;const r=new SR();d.r=r;r.lang='pt-BR';r.continuous=true;r.interimResults=true;
+   r.onstart=()=>setSt('Ouvindo… fale normalmente.');
+   r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)d.final+=(d.final&&!/\s$/.test(d.final)?' ':'')+t.trim();else it+=t}tx.value=d.final+(it?(d.final?' ':'')+it:'')};
+   r.onerror=e=>{const m=srMsg(e.error);if(e.error==='no-speech'){setSt(m);return}d.on=false;if(m)setSt(m)};
+   r.onend=()=>{if(d.on&&D===d&&d.n++<MAXR)setTimeout(go,200);else if(D===d&&d.on===false&&!document.getElementById('audSt').textContent.startsWith('Parado')&&!/Microfone|Erro|internet|Nenhum|navegador/.test(document.getElementById('audSt').textContent))setSt('Parado. Edite o texto se precisar e toque em Inserir.')};
+   try{r.start()}catch(e){d.on=false;setSt('Não foi possível iniciar o ditado.')}};
+  go()}
+ /* ---------------- gravação ---------------- */
+ let R=null;const urls=new Map();
+ const elapsed=()=>R?(R.acc+(R.paused?0:(Date.now()-R.seg0)))/1000:0;
+ function ui(){const t=document.getElementById('audT');if(t)t.textContent=mmss(elapsed());
+  if(R&&R.an){const b=new Uint8Array(R.an.fftSize);R.an.getByteTimeDomainData(b);let m=0;for(const v of b)m=Math.max(m,Math.abs(v-128));const l=document.getElementById('audLv');if(l)l.style.width=Math.min(100,Math.round(m/128*140))+'%'}
+  if(R&&elapsed()>=MAXS)stop()}
+ function teardown(){if(!R)return;const r=R;clearInterval(r.tm);try{r.sr&&r.sr.abort&&r.sr.abort()}catch(e){}try{r.stream&&r.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{r.ctx&&r.ctx.close()}catch(e){}try{r.wl&&r.wl.release()}catch(e){}removeEventListener('visibilitychange',r.vis)}
+ function recHtml(){const sr=SRC()&&navigator.onLine;return`<div class="audm"><h3>🎙 Registrar por áudio</h3><p class="mut note">Narre o que ocorreu no atendimento. O áudio fica criptografado neste aparelho e funciona sem internet. Máx. ${MAXS/60} min por gravação.</p>
+  <div class="audt mono" id="audT">00:00</div><div class="audlv"><i id="audLv"></i></div><p id="audSt" class="mut">Toque em Gravar e comece a falar.</p>
+  ${sr?'<label class="chk"><input type="checkbox" id="audTr" checked><span>Tentar transcrever em texto junto (precisa de internet; pode não funcionar neste aparelho)</span></label>':'<p class="mut note">Transcrição em texto indisponível (sem internet ou navegador sem reconhecimento de voz). Será salvo só o áudio.</p>'}
+  <div class="row" id="audBt"><button class="btn" onclick="AUD.cancel()">Fechar</button><button class="btn pri" id="audG" onclick="AUD.start()">● Gravar</button></div><div id="audRes"></div></div>`}
+ function open(){const a=S.draft;if(!a)return;
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||!window.MediaRecorder)return toast('Este navegador não consegue gravar áudio. Atualize o Chrome ou use outro navegador.',6000);
+  if((a.audios||[]).length>=MAXN)return toast('Limite de '+MAXN+' áudios por atendimento. Apague algum para gravar outro.');
+  modal(recHtml(),'audbox')}
+ async function start(){if(R)return;setSt('Pedindo acesso ao microfone…');
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){return setSt(errMic(e))}
+  const mime=pickMime();let rec;try{rec=new MediaRecorder(stream,Object.assign(mime?{mimeType:mime}:{},{audioBitsPerSecond:24000}))}catch(e){stream.getTracks().forEach(t=>t.stop());return setSt('Este aparelho não conseguiu iniciar a gravação ('+(e&&e.name||'erro')+').')}
+  R={stream,rec,chunks:[],mime:rec.mimeType||mime||'audio/webm',acc:0,seg0:Date.now(),paused:false,txt:'',stopping:false,save:true};
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)R&&R.chunks.push(e.data)};
+  rec.onerror=()=>{setSt('Erro na gravação. O que foi gravado até aqui será salvo.');stop()};
+  stream.getAudioTracks().forEach(t=>{t.onended=()=>{if(R&&!R.stopping){setSt('O microfone foi desligado. Salvando o que foi gravado…');stop()}}});
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){R.ctx=new AC();const src=R.ctx.createMediaStreamSource(stream);R.an=R.ctx.createAnalyser();R.an.fftSize=256;src.connect(R.an)}}catch(e){}
+  try{if(navigator.wakeLock)R.wl=await navigator.wakeLock.request('screen')}catch(e){}
+  R.vis=()=>{if(document.hidden&&R&&!R.stopping){setSt('O app saiu da tela: gravação salva.');stop()}};addEventListener('visibilitychange',R.vis);
+  rec.start(1000);R.tm=setInterval(ui,200);lock();
+  const tr=document.getElementById('audTr');if(tr&&tr.checked&&SRC()&&navigator.onLine)setTimeout(()=>startSR(),500);
+  document.getElementById('audBt').innerHTML='<button class="btn" id="audP" onclick="AUD.pause()">⏸ Pausar</button><button class="btn danger" onclick="AUD.stop()">⏹ Parar e salvar</button>';
+  setSt('● Gravando… fale normalmente.')}
+ function startSR(){if(!R||R.stopping)return;const SR=SRC();try{const r=new SR();R.sr=r;r.lang='pt-BR';r.continuous=true;r.interimResults=false;R.srOk=false;
+   r.onresult=e=>{R.srOk=true;for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)R.txt+=(R.txt?' ':'')+e.results[i][0].transcript.trim()};
+   r.onerror=e=>{R.srFail=e.error};r.onend=()=>{if(R&&!R.stopping&&!R.paused&&!R.srFail)setTimeout(()=>{try{r.start()}catch(x){}},300)};r.start()}catch(e){R.srFail='erro'}}
+ function pause(){if(!R)return;const b=document.getElementById('audP');if(!R.paused){R.rec.pause();R.acc+=Date.now()-R.seg0;R.paused=true;try{R.sr&&R.sr.stop()}catch(e){}b.textContent='▶ Continuar';setSt('Pausado.')}else{R.rec.resume();R.seg0=Date.now();R.paused=false;b.textContent='⏸ Pausar';setSt('● Gravando… fale normalmente.');if(R.sr&&!R.srFail)try{R.sr.start()}catch(e){}}}
+ function stop(){if(!R||R.stopping)return;const r=R;r.stopping=true;if(!r.paused)r.acc+=Date.now()-r.seg0;r.paused=true;
+  r.rec.onstop=()=>finish(r);try{if(r.rec.state!=='inactive')r.rec.stop();else finish(r)}catch(e){finish(r)}}
+ async function finish(r){if(r.done)return;r.done=true;teardown();R=null;
+  const dur=r.acc/1000,blob=new Blob(r.chunks,{type:r.mime});
+  if(!blob.size||dur<0.5){setSt('A gravação ficou vazia. Verifique o microfone e tente de novo.');rebuttons();return}
+  const a=S.draft;if(!a){return}
+  try{const bytes=new Uint8Array(await blob.arrayBuffer()),meta={ts:iso(),dur:Math.round(dur),mime:r.mime,size:bytes.length,texto:r.txt||''},row={id:uid(),aud:a.id,m:await encJ(meta),b:await encB(bytes)};
+   await IDB.put('audio',row);a.audios=Array.isArray(a.audios)?a.audios:[];a.audios.push({id:row.id,ts:meta.ts,dur:meta.dur,size:meta.size,tx:!!meta.texto});a.nAudio=a.audios.length;S.dirty=S.touched=true;queueSave();
+   const vazio=bytes.length<dur*100;
+   const res=document.getElementById('audRes');
+   if(res){res.innerHTML=`<div class="gst ${vazio?'gw':'gok'}">${vazio?'Gravação salva, mas parece sem som. Ouça antes de seguir; se estiver muda, grave de novo sem a opção de transcrição.':'Áudio salvo no atendimento ('+mmss(dur)+').'}</div>
+    ${r.txt?`<label>Transcrição (revise antes de usar)<textarea id="audTxR" rows="5">${esc(r.txt)}</textarea></label><button class="btn pri" onclick="AUD.useText()">Adicionar este texto à observação</button>`:(r.srFail?`<p class="mut note">Transcrição não disponível neste aparelho (${esc(srMsg(r.srFail))}). O áudio foi salvo normalmente.</p>`:'')}`}
+   setSt(vazio?'Salvo (sem som detectado).':'Pronto. Você pode gravar outro áudio ou fechar.');rebuttons(true);renderEditorKeep()}
+  catch(e){setSt('Não foi possível salvar o áudio: '+((e&&e.message)||'erro'))}}
+ function rebuttons(saved){const b=document.getElementById('audBt');if(b)b.innerHTML=`<button class="btn" onclick="AUD.cancel()">Fechar</button>${(S.draft&&(S.draft.audios||[]).length>=MAXN)?'':'<button class="btn pri" id="audG" onclick="AUD.start()">● Gravar '+(saved?'outro':'de novo')+'</button>'}`}
+ /* atualiza a lista do atendimento por trás do modal sem fechar o modal */
+ function renderEditorKeep(){const l=document.getElementById('audl');if(l&&S.draft)l.outerHTML=list(S.draft)}
+ function useText(){const t=((document.getElementById('audTxR')||{}).value||'').trim();if(!t)return;const el=document.getElementById('obsT');if(!el)return toast('Abra a aba Informações para usar o texto.');el.value=(el.value?el.value.replace(/\s+$/,'')+' ':'')+t;A.set('obs',el.value);toast('Texto adicionado à observação.')}
+ function cancel(){if(R&&!R.stopping){R.save=true;stop();return}closeModal()}
+ function modalOff(){stopDict();D=null;if(R&&!R.stopping){stop()}}
+ /* ---------------- lista no atendimento ---------------- */
+ const roF=()=>{try{return typeof ro==='function'?ro():false}catch(e){return false}};
+ function list(a){const L=Array.isArray(a.audios)?a.audios:[];
+  return`<div class="audl" id="audl"><h4>Registros de áudio <span class="mut">${L.length}/${MAXN}</span></h4>${L.length?L.map((x,i)=>`<div class="audi"><div><b>Áudio ${i+1}</b> <small class="mut">${esc(fdh(x.ts))} · ${mmss(x.dur)}${x.tx?' · com texto':''}</small></div><div class="audbt"><button class="btn" onclick="AUD.play('${x.id}')">▶ Ouvir</button><button class="btn" onclick="AUD.share('${x.id}')">Compartilhar</button>${roF()?'':`<button class="btn danger" onclick="AUD.del('${x.id}')">Apagar</button>`}</div><div class="audp" id="audp-${x.id}"></div></div>`).join(''):'<p class="mut">Nenhum áudio gravado neste atendimento.</p>'}</div>`}
+ async function load(id){const row=await IDB.get('audio',id);if(!row)throw new Error('Áudio não encontrado');return{m:await decJ(row.m),b:await decB(row.b)}}
+ async function play(id){try{const{m,b}=await load(id),box=document.getElementById('audp-'+id);if(!box)return;if(urls.has(id))URL.revokeObjectURL(urls.get(id));const u=URL.createObjectURL(new Blob([b],{type:m.mime||'audio/webm'}));urls.set(id,u);
+   box.innerHTML=`<audio controls src="${u}" style="width:100%"></audio>${m.texto?`<p class="mut note"><b>Transcrição:</b> ${esc(m.texto)}</p>`:''}`;const au=box.querySelector('audio');au.addEventListener('loadedmetadata',()=>{if(au.duration===Infinity){au.currentTime=1e101;au.ontimeupdate=()=>{au.ontimeupdate=null;au.currentTime=0}}});au.play&&au.play().catch(()=>{})}catch(e){toast('Não foi possível abrir o áudio: '+((e&&e.message)||'erro'))}}
+ async function share(id){try{const{m,b}=await load(id),a=S.draft,i=Math.max(0,(a.audios||[]).findIndex(x=>x.id===id)),f=new File([b],`${osCode(a)}-audio${i+1}.${ext(m.mime)}`,{type:m.mime||'audio/webm'});
+   if(!navigator.canShare||!navigator.canShare({files:[f]}))return toast('Este aparelho/navegador não permite compartilhar o áudio direto. Abra o app no Chrome do Android para compartilhar.',6000);
+   await navigator.share({files:[f],title:'Áudio '+osCode(a)})}catch(e){if(e&&e.name!=='AbortError')toast('Não foi possível compartilhar: '+((e&&e.message)||'erro'))}}
+ async function del(id){if(!(await ask('Apagar este áudio do atendimento? Não dá para desfazer.','Apagar',true)))return;await IDB.del('audio',id);const a=S.draft;a.audios=(a.audios||[]).filter(x=>x.id!==id);a.nAudio=a.audios.length;if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}S.dirty=S.touched=true;queueSave();renderEditor()}
+ const txt=a=>{const L=a&&Array.isArray(a.audios)?a.audios:[];if(!L.length)return'';const t=L.reduce((s,x)=>s+(x.dur||0),0);return L.length+' gravação(ões), '+mmss(t)+' no total'};
+ return{ditar,open,start,pause,stop,cancel,useText,list,play,share,del,txt,modalOff,MAXN,MAXS,pickMime}})();
 
 /* =====================================================================
    IDENTIFICAR REDE + DIAGNÓSTICO DO CLIENTE (dados reais, sem simulação)
@@ -1003,10 +1125,10 @@ const ND=(()=>{
   return{st,ac,ln}}
  function evalAll(stt){const L=LIM(),passos={};let geral='nd',ac=[];for(const s of STEPS){const r=evalStep(s,stt.itens[s.id],stt.rede,L);passos[s.id]=r;geral=worst(geral,r.st);r.ac.forEach(a=>ac.push([s.nome,a]))}return{geral,passos,ac}}
  const ptn=n=>String(n).replace('.',',');
- function redeTxt(r){if(!r)return '';if(r.online===false)return 'Sem internet no celular (medição em '+fdh(r.ts)+')';
+ function redeTxt(r){if(!r)return '';const av=r.av?'Rede avaliada: '+r.av.ssid+' ('+[r.av.banda,r.av.tipo].filter(Boolean).join(', ')+') - nome informado pelo técnico | ':'';if(r.online===false)return av+'Sem internet no celular (medição em '+fdh(r.ts)+')';
   const p=[];if(r.tipo||r.efetivo)p.push('Conexão do celular: '+[({wifi:'Wi-Fi',cellular:'Rede móvel',ethernet:'Cabo',bluetooth:'Bluetooth',other:'Outra',none:'Nenhuma',unknown:'Não informada'})[r.tipo]||r.tipo,r.efetivo&&r.efetivo.toUpperCase()].filter(Boolean).join(' · '));
   p.push('Latência até o servidor do app: '+(r.med!=null?r.med+' ms (mín '+r.min+', máx '+r.max+', oscilação '+r.jit+' ms)':'sem resposta'));p.push('Perda: '+r.perda+'% de '+r.n+' amostras');
-  if(r.dl!=null)p.push('Download estimado: '+ptn(r.dl)+' Mbps (estimativa)');return p.join(' | ')+' | '+fdh(r.ts)}
+  if(r.dl!=null)p.push('Download estimado: '+ptn(r.dl)+' Mbps (estimativa)');return av+p.join(' | ')+' | '+fdh(r.ts)}
  /* ---- medição real da conexão do celular ---- */
  async function probe(u,opt,ms){const c=new AbortController(),t0=performance.now(),to=setTimeout(()=>c.abort(),ms||5000);try{const r=await fetch(u,Object.assign({cache:'no-store',signal:c.signal},opt||{}));let bytes=0;if(!(opt&&opt.mode==='no-cors')){bytes=(await r.arrayBuffer()).byteLength}clearTimeout(to);return{ok:true,ms:performance.now()-t0,bytes,url:r.url}}catch(e){clearTimeout(to);return{ok:false}}}
  async function medir(prog){const cn=navigator.connection||navigator.mozConnection||navigator.webkitConnection||null,web=/^https?:$/.test(location.protocol),N=6,r={ts:iso(),online:navigator.onLine!==false,alvo:web?'origem':'externo',n:N,tipo:cn?cn.type||null:null,efetivo:cn?cn.effectiveType||null:null,downlink:cn&&cn.downlink!=null?cn.downlink:null,rtt:cn&&cn.rtt!=null?cn.rtt:null,saveData:cn?!!cn.saveData:null,med:null,min:null,max:null,jit:null,perda:100,dl:null};
@@ -1023,34 +1145,51 @@ const ND=(()=>{
   return r}
  /* ---- estado e interface ---- */
  let st=null,openId=null,busy=false;
- const fresh=()=>({v:1,ts:iso(),rede:null,itens:{}});
+ const BANDAS=['2,4 GHz','5 GHz','6 GHz','Não sei'],TIPOS=['Rede do cliente (ONT/roteador)','Roteador adicional','Rede de visitantes','Outra'];
+ const fresh=()=>({v:1,ts:iso(),rede:null,itens:{},redes:[],sel:-1,conf:false});
+ const fromDiag=d=>({v:1,ts:d.ts,rede:d.rede||null,itens:JSON.parse(JSON.stringify(d.itens||{})),redes:JSON.parse(JSON.stringify(d.redes||[])),sel:typeof d.redeSel==='number'?d.redeSel:-1,conf:false});
+ /* redes usadas antes pelo mesmo cliente (sugestão; o técnico confirma) */
+ const prevRedes=a=>{if(!a||!a.cliente||!a.cliente.id)return[];const L=S.aud.filter(x=>x.id!==a.id&&x.cliente&&x.cliente.id===a.cliente.id&&x.diag&&Array.isArray(x.diag.redes)&&x.diag.redes.length).sort((x,y)=>String(y.diag.ts).localeCompare(String(x.diag.ts)));return L.length?JSON.parse(JSON.stringify(L[0].diag.redes)):[]};
+ /* QR de Wi-Fi: WIFI:T:WPA;S:nome;P:senha;; (só o NOME é aproveitado; a senha é descartada) */
+ function parseWifi(raw){if(!/^WIFI:/i.test(String(raw||'')))return null;const body=String(raw).slice(5),f={};let k='',v='',key=true,esc2=false;
+  const push=()=>{if(k)f[k.toUpperCase()]=v;k='';v='';key=true};
+  for(const c of body){if(esc2){(key?k+=c:v+=c);esc2=false;continue}if(c==='\\'){esc2=true;continue}if(c===';'){push();continue}if(c===':'&&key){key=false;continue}key?k+=c:v+=c}push();
+  return f.S?{ssid:f.S.slice(0,64),seg:f.T||''}:null}
  const target=id=>id?((S.draft&&S.draft.id===id)?S.draft:S.aud.find(a=>a.id===id)):null;
  const IC=id=>{const k=typeof CK!=='undefined'?CK.IC:null;return k&&k[id]?`<svg viewBox="0 0 48 48" class="ic ic-${id}">${k[id]}</svg>`:''};
  const fieldH=(s,f)=>{const v=(st.itens[s.id]||{})[f.k]??'',id=`nd-${s.id}-${f.k}`;
   if(f.t==='sel')return`<label>${esc(f.l)}<select id="${id}" onchange="ND.set('${s.id}','${f.k}',this.value)"><option value="">Não verificado</option>${f.o.map(o=>`<option ${o[0]===v?'selected':''}>${esc(o[0])}</option>`).join('')}</select></label>`;
   return`<label>${esc(f.l)}<input id="${id}" value="${esc(v)}" ${f.t==='num'?'inputmode="decimal"':''} ${f.ph?`placeholder="${esc(f.ph)}"`:''} oninput="ND.set('${s.id}','${f.k}',this.value)"></label>`};
- const redeH=()=>{const r=st.rede;if(!r)return'<p class="mut">Toque em <b>Identificar rede</b> com o celular conectado ao Wi-Fi do cliente.</p>';
+ const redeH=()=>{const r=st.rede,av=st.aviso?`<div class="gst gw">${esc(st.aviso)}</div>`:'';if(!r)return av+'<p class="mut">Escolha a rede, confirme a conexão e toque em <b>Identificar rede</b>.</p>';
   const cel=r.tipo==='cellular';
-  if(r.online===false)return`<div class="gst gbad">Sem internet neste celular. Conecte ao Wi-Fi do cliente e tente de novo. <small>(${fdh(r.ts)})</small></div>`;
+  if(r.online===false)return av+`<div class="gst gbad">Sem internet neste celular. Conecte ao Wi-Fi do cliente e tente de novo. <small>(${fdh(r.ts)})</small></div>`;
   const tp=({wifi:'Wi-Fi',cellular:'Rede móvel (4G/5G)',ethernet:'Cabo',bluetooth:'Bluetooth',other:'Outra',none:'Nenhuma',unknown:'Não informada'})[r.tipo]||(r.tipo||'Não informado pelo navegador');
-  return`<div class="ndr"><div><small>Conexão do celular</small><b>${esc(tp)}${r.efetivo?' · '+esc(r.efetivo.toUpperCase()):''}</b></div><div><small>Latência (mediana)</small><b class="mono">${r.med!=null?r.med+' ms':'—'}</b></div><div><small>Oscilação</small><b class="mono">${r.jit!=null?r.jit+' ms':'—'}</b></div><div><small>Perda</small><b class="mono">${r.perda}%</b></div><div><small>Download (estimativa)</small><b class="mono">${r.dl!=null?ptn(r.dl)+' Mbps':'—'}</b></div></div>
+  return av+(r.av?`<div class="gst gok"><b>Rede avaliada: ${esc(r.av.ssid)}</b> <small>(${esc(r.av.banda||'')} · ${esc(r.av.tipo||'')}) · nome informado e confirmado pelo técnico</small></div>`:'')+`<div class="ndr"><div><small>Conexão do celular</small><b>${esc(tp)}${r.efetivo?' · '+esc(r.efetivo.toUpperCase()):''}</b></div><div><small>Latência (mediana)</small><b class="mono">${r.med!=null?r.med+' ms':'—'}</b></div><div><small>Oscilação</small><b class="mono">${r.jit!=null?r.jit+' ms':'—'}</b></div><div><small>Perda</small><b class="mono">${r.perda}%</b></div><div><small>Download (estimativa)</small><b class="mono">${r.dl!=null?ptn(r.dl)+' Mbps':'—'}</b></div></div>
   ${cel?'<div class="gst gw">O celular está na rede móvel: esta medição NÃO representa a rede do cliente. Conecte ao Wi-Fi do cliente e meça de novo.</div>':''}
   <p class="mut note">Medido a partir deste celular até ${r.alvo==='origem'?'o servidor do aplicativo':'um servidor público'} em ${fdh(r.ts)}. O navegador não permite ler a ONU, o IP do roteador nem listar redes Wi-Fi; a velocidade é só uma estimativa (arquivo pequeno).${r.tipo?'':' Este navegador não informa o tipo de conexão.'}</p>`};
  function sumH(){const e=evalAll(st);return`<div class="gst ${e.geral==='ok'?'gok':e.geral==='warn'?'gw':e.geral==='bad'?'gbad':''}"><b>Resultado geral: ${SL[e.geral]}</b>${e.geral==='nd'?'<br><small>Preencha ao menos um item para ver o resultado.</small>':''}</div>
   ${e.ac.length?`<h4>Causa provável e ação <small class="mut">(sugestões; confirme no local)</small></h4><ul class="ndac">${e.ac.map(a=>`<li><b>${esc(a[0])}:</b> ${esc(a[1])}</li>`).join('')}</ul>`:(e.geral==='ok'?'<p class="mut">Nenhuma anomalia nas leituras informadas.</p>':'')}`}
+ function redesH(){const cn=navigator.connection||null,tp=cn&&cn.type?({wifi:'Wi-Fi',cellular:'rede móvel (4G/5G)',ethernet:'cabo',bluetooth:'Bluetooth',other:'outra',none:'nenhuma',unknown:'não informada'})[cn.type]||cn.type:null;
+  return`<div class="ndrd"><h4>Rede do local que será medida</h4>
+  <p class="mut note">O navegador não consegue ler o nome da rede Wi-Fi nem listar as redes ao redor. Cadastre as redes do local (digitando ou lendo o QR Code do Wi-Fi da etiqueta/roteador), escolha qual será medida e confirme que o celular está conectado nela. ${tp?'Conexão atual do celular: <b>'+esc(tp)+'</b>.':'Este navegador não informa se o celular está no Wi-Fi ou na rede móvel.'}</p>
+  ${st.redes.length?`<div class="ndrl">${st.redes.map((r,i)=>`<div class="ndri ${i===st.sel?'on':''}"><label class="chk"><input type="radio" name="ndrs" ${i===st.sel?'checked':''} onchange="ND.selRede(${i})"><span><b>${esc(r.ssid)}</b><br><small class="mut">${esc(r.banda||'')} · ${esc(r.tipo||'')}${r.obs?' · '+esc(r.obs):''}</small></span></label><button class="btn" onclick="ND.delRede(${i})" aria-label="Remover rede ${esc(r.ssid)}">✕</button></div>`).join('')}</div>`:'<p class="mut">Nenhuma rede cadastrada para este local.</p>'}
+  <div class="ndra"><label>Nome da rede (SSID)<input id="ndrN" maxlength="64" autocomplete="off" placeholder="Ex.: CLIENTE_2G"></label><label>Faixa<select id="ndrB">${BANDAS.map(b=>`<option>${b}</option>`).join('')}</select></label><label>Tipo<select id="ndrT">${TIPOS.map(b=>`<option>${esc(b)}</option>`).join('')}</select></label>
+  <div class="ndbt"><button class="btn" onclick="ND.addRede()">＋ Adicionar rede</button><button class="btn" onclick="ND.qr()">▦ Ler QR do Wi-Fi</button></div></div>
+  <label class="chk ndcf"><input type="checkbox" id="ndCf" ${st.conf?'checked':''} onchange="ND.setConf(this.checked)"><span>Estou conectado a <b>${st.sel>=0&&st.redes[st.sel]?esc(st.redes[st.sel].ssid):'(escolha uma rede)'}</b> neste celular</span></label></div>`}
+ function refreshRedes(){const e=document.getElementById('ndRedes');if(e)e.innerHTML=redesH()}
  function refresh(){const e=evalAll(st);for(const s of STEPS){const b=document.getElementById('nds-'+s.id);if(b){const r=e.passos[s.id];b.className='stat '+(r.st==='nd'?'':r.st);b.textContent=SL[r.st]}}const m=document.getElementById('ndSum');if(m)m.innerHTML=sumH();const rd=document.getElementById('ndRede');if(rd)rd.innerHTML=redeH()}
  function opts(){const L=(typeof visible==='function'?visible():S.aud).filter(a=>a.status!=='Cancelado').sort((x,y)=>String(y.data+y.hora).localeCompare(String(x.data+x.hora))).slice(0,80);
   return`<option value="">Sem vínculo (somente consulta, não salva)</option>`+L.map(a=>`<option value="${a.id}" ${a.id===openId?'selected':''}>${osCode(a)} · ${esc(a.cliente.nome||'sem nome')} · ${fdata(a.data)}${a.diag?' · com diagnóstico':''}</option>`).join('')}
  function render(){const L=LIM();modal(`<div class="ndm"><div class="gmh"><h3>📡 Diagnóstico de rede do cliente</h3><button class="btn" onclick="ND.close()">Fechar</button></div>
   <p class="mut note">Dados reais: a medição é feita neste celular e as leituras são digitadas por você. Nenhum valor é inventado ou simulado.</p>
   <label>Atendimento (O.S.)<select id="ndAud" onchange="ND.link(this.value)">${opts()}</select></label>
-  <button class="btn pri big" id="ndId" onclick="ND.medir()">📡 Identificar rede</button><div id="ndRede"></div>
+  <div id="ndRedes">${redesH()}</div><button class="btn pri big" id="ndId" onclick="ND.medir()">📡 Identificar rede</button><div id="ndRede"></div>
   <h4>Checklist de diagnóstico</h4><div class="nds-l">${STEPS.map(s=>`<div class="nds" id="nd-${s.id}"><button class="ndsh" onclick="ND.tog('${s.id}')" aria-expanded="false">${IC(s.id)}<b>${esc(s.nome)}</b><span id="nds-${s.id}" class="stat">Não medido</span></button><div class="ndb hide" id="ndb-${s.id}">${s.c.map(f=>fieldH(s,f)).join('')}${s.id==='sinal'?`<p class="mut note">Faixas usadas: OK de ${ptn(L.rxOkMin)} a ${ptn(L.rxOkMax)} dBm; atenção de ${ptn(L.rxCrit)} a ${ptn(L.rxOkMin)}; crítico abaixo de ${ptn(L.rxCrit)} ou acima de ${ptn(L.rxOkMax)} dBm.</p>`:''}${s.id==='lat'?`<p class="mut note">A medição do botão Identificar rede entra automaticamente neste item (latência e perda).</p>`:''}</div></div>`).join('')}</div>
   <div id="ndSum"></div>
   <div class="ndbt"><button class="btn pri" onclick="ND.save()">💾 Salvar no atendimento</button><button class="btn" onclick="ND.copy()">📋 Copiar texto</button><button class="btn" onclick="ND.wapp()">💬 Enviar por WhatsApp</button><button class="btn" onclick="ND.clear()">Limpar</button>${typeof can!=='undefined'&&can.admin()?'<button class="btn" onclick="ND.lim()">⚙ Limites</button>':''}</div></div>`,'ndbox');
   refresh()}
  async function save(){if(!openId)return toast('Escolha o atendimento (O.S.) para salvar.');const a=target(openId);if(!a)return toast('Atendimento não encontrado.');if(!can.edit(a))return toast('Você não tem permissão para alterar este atendimento.');
-  const e=evalAll(st),snap={v:1,ts:iso(),rede:st.rede,itens:JSON.parse(JSON.stringify(st.itens)),res:{geral:e.geral,passos:Object.fromEntries(STEPS.map(s=>[s.id,{st:e.passos[s.id].st,ln:e.passos[s.id].ln,ac:e.passos[s.id].ac}])),ac:e.ac}};
+  const e=evalAll(st),snap={v:1,ts:iso(),rede:st.rede,redes:JSON.parse(JSON.stringify(st.redes||[])),redeSel:st.sel,itens:JSON.parse(JSON.stringify(st.itens)),res:{geral:e.geral,passos:Object.fromEntries(STEPS.map(s=>[s.id,{st:e.passos[s.id].st,ln:e.passos[s.id].ln,ac:e.passos[s.id].ac}])),ac:e.ac}};
   if(e.geral==='nd'&&!st.rede)return toast('Nada para salvar: preencha algum item ou meça a rede.');
   a.diag=snap;a.atualizado=iso();
   if(S.draft&&S.draft.id===a.id){S.dirty=S.touched=true;if(S.draft.rascunho)queueSave();const i=S.aud.findIndex(x=>x.id===a.id);if(i>=0&&S.aud[i]!==a){S.aud[i].diag=snap}}
@@ -1062,14 +1201,32 @@ const ND=(()=>{
   if(d.res.ac&&d.res.ac.length){L.push('Causa provável e ação sugerida:');d.res.ac.forEach(x=>L.push('- '+x[0]+': '+x[1]))}return L.join(sep)}
  const curTxt=()=>{const e=evalAll(st);return txt({diag:{ts:st.ts,rede:st.rede,res:{geral:e.geral,passos:Object.fromEntries(STEPS.map(s=>[s.id,{st:e.passos[s.id].st,ln:e.passos[s.id].ln,ac:e.passos[s.id].ac}])),ac:e.ac}}})};
  return{STEPS,LIM,DEF,evalStep,evalAll,medir,txt,redeTxt,
-  open(id){if(!(S.user))return;if(id!==undefined){openId=id||null;const a=target(openId);st=a&&a.diag?{v:1,ts:a.diag.ts,rede:a.diag.rede,itens:JSON.parse(JSON.stringify(a.diag.itens||{}))}:fresh()}else if(!st)st=fresh();render()},
+  open(id){if(!(S.user))return;if(id!==undefined){openId=id||null;const a=target(openId);st=a&&a.diag?fromDiag(a.diag):fresh();if(a&&!st.redes.length)st.redes=prevRedes(a)}else if(!st)st=fresh();render()},
   close(){closeModal()},
   link(v){openId=v||null;const a=target(openId);if(!a||!a.diag)return;const vazio=!st.rede&&!Object.values(st.itens).some(o=>Object.values(o).some(x=>x!==''&&x!=null));
-   if(vazio){st={v:1,ts:a.diag.ts,rede:a.diag.rede,itens:JSON.parse(JSON.stringify(a.diag.itens||{}))};render();toast('Diagnóstico salvo deste atendimento carregado.')}else toast('Este atendimento já tem diagnóstico salvo; ao salvar, ele será substituído pelo atual.')},
+   if(vazio){st=fromDiag(a.diag);render();toast('Diagnóstico salvo deste atendimento carregado.')}else toast('Este atendimento já tem diagnóstico salvo; ao salvar, ele será substituído pelo atual.')},
   tog(id){const b=document.getElementById('ndb-'+id);if(!b)return;const on=b.classList.toggle('hide');const h=b.previousElementSibling;if(h)h.setAttribute('aria-expanded',String(!on))},
   set(id,k,v){st.itens[id]=st.itens[id]||{};st.itens[id][k]=v;st.ts=iso();refresh()},
-  async medir(){if(busy)return;busy=true;const b=document.getElementById('ndId');if(b)b.disabled=true;try{st.rede=await medir((i,n)=>{const x=document.getElementById('ndId');if(x)x.textContent='Medindo… '+i+'/'+n})}catch(e){st.rede={ts:iso(),online:navigator.onLine!==false,n:0,perda:100,med:null,erro:String(e&&e.message||e)}}
-   st.ts=iso();busy=false;const x=document.getElementById('ndId');if(x){x.disabled=false;x.textContent='📡 Identificar rede (medir de novo)'}refresh()},
+  async medir(){if(busy)return;st.aviso='';const rd=st.redes[st.sel];
+   if(!rd){st.aviso='Escolha ou cadastre a rede do local que será medida.';refresh();return}
+   if(!st.conf){st.aviso='Confirme que o celular está conectado a "'+rd.ssid+'" (marque a caixa) antes de medir.';refresh();return}
+   const cn=navigator.connection;if(cn&&cn.type==='cellular'){st.aviso='O celular está na rede móvel (4G/5G), não no Wi-Fi do cliente. Conecte-se à rede "'+rd.ssid+'" e meça de novo.';refresh();return}
+   busy=true;const b=document.getElementById('ndId');if(b)b.disabled=true;try{st.rede=await medir((i,n)=>{const x=document.getElementById('ndId');if(x)x.textContent='Medindo… '+i+'/'+n})}catch(e){st.rede={ts:iso(),online:navigator.onLine!==false,n:0,perda:100,med:null,erro:String(e&&e.message||e)}}
+   if(st.rede&&st.rede.n!==undefined)st.rede.av={ssid:rd.ssid,banda:rd.banda||'',tipo:rd.tipo||''};st.ts=iso();busy=false;const x=document.getElementById('ndId');if(x){x.disabled=false;x.textContent='📡 Identificar rede (medir de novo)'}refresh()},
+  addRede(){const n=(document.getElementById('ndrN').value||'').trim(),b=document.getElementById('ndrB').value,t=document.getElementById('ndrT').value;
+   if(!n)return toast('Digite o nome da rede (SSID).');if(n.length>64)return toast('Nome de rede longo demais.');
+   if(st.redes.some(r=>r.ssid===n&&r.banda===b))return toast('Essa rede já está na lista.');st.redes.push({ssid:n,banda:b,tipo:t});if(st.sel<0)st.sel=0;st.conf=false;st.aviso='';refreshRedes()},
+  delRede(i){st.redes.splice(i,1);if(st.sel===i)st.sel=st.redes.length?0:-1;else if(st.sel>i)st.sel--;st.conf=false;refreshRedes()},
+  selRede(i){st.sel=i;st.conf=false;st.aviso='';refreshRedes()},
+  setConf(v){st.conf=!!v;if(v)st.aviso=''},
+  async qr(){if(!('BarcodeDetector' in window))return toast('Este navegador não lê QR Code. Digite o nome da rede.');let det;try{det=new BarcodeDetector({formats:['qr_code']})}catch(e){return toast('Leitor de QR indisponível neste aparelho.')}
+   let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){return toast('Permita o acesso à câmera para ler o QR Code.')}
+   modal('<h3>Aponte para o QR Code do Wi-Fi</h3><video id="ndqv" playsinline muted autoplay style="width:100%;border-radius:12px;background:#000"></video><p class="mut note">Só o nome da rede é guardado; a senha é descartada.</p><button class="btn big" id="ndqx">Cancelar</button>');
+   const v=document.getElementById('ndqv');v.srcObject=stream;let on=true;const fim=()=>{on=false;stream.getTracks().forEach(t=>t.stop())};
+   document.getElementById('ndqx').onclick=()=>{fim();render()};
+   const loop=async()=>{if(!on)return;try{const r=await det.detect(v);if(r.length){const w=parseWifi(r[0].rawValue);fim();if(!w){toast('Esse QR Code não é de Wi-Fi.');render();return}
+     if(!st.redes.some(x=>x.ssid===w.ssid)){st.redes.push({ssid:w.ssid,banda:'Não sei',tipo:TIPOS[0]});}st.sel=st.redes.findIndex(x=>x.ssid===w.ssid);st.conf=false;render();toast('Rede lida: '+w.ssid);return}}catch(e){}setTimeout(loop,250)};loop()},
+  parseWifi,
   save,
   async copy(){const t=curTxt()||'Diagnóstico sem dados.';try{await navigator.clipboard.writeText(t);toast('Texto copiado.')}catch(e){toast('Não foi possível copiar neste navegador.')}},
   wapp(){const t=curTxt();if(!t)return toast('Nada para enviar.');const n=(S.cfg.wapp||'').replace(/\D/g,''),a=target(openId);window.open('https://wa.me/'+n+'?text='+encodeURIComponent('*C.O.T.E.C · Diagnóstico de rede*'+(a?'\n*O.S:* '+osCode(a):'')+'\n'+t),'_blank','noopener')},
@@ -1339,7 +1496,7 @@ const A={
   const av=[];if(a.status==='Concluído'){const g=gpsEval(a);if(!a.gps)av.push('sem localização GPS');else if(g.status==='FORA_DO_RAIO')av.push('GPS fora do endereço');if(!a.ass.TECNICO)av.push('sem assinatura do técnico');if(!(a.nFotos>0))av.push('sem fotos')}
   clearTimeout(saveT);a.rascunho=false;a.versao++;a.atualizado=iso();await persistAud(a);await logA('AUDITORIA_SALVA','auditoria',a.id,{status:a.status});S.dirty=S.touched=false;toast(av.length?'Salvo, mas atenção: '+av.join('; ')+'.':'Atendimento salvo.',av.length?6000:3200);await A.voltar(true)},
  async excluir(){if(!await ask('Excluir este atendimento, com fotos e assinaturas? Esta ação não pode ser desfeita.','Excluir',true))return;const id=S.draft.id;
-  for(const s of['foto','ass'])for(const r of await IDB.byAud(s,id))await IDB.del(s,r.id);await IDB.del('aud',id);S.aud=S.aud.filter(x=>x.id!==id);await logA('AUDITORIA_EXCLUIDA','auditoria',id);S.draft.rascunho=true;S.touched=false;toast('Atendimento excluído.');A.voltar(true)},
+  for(const s of['foto','ass','audio'])for(const r of await IDB.byAud(s,id))await IDB.del(s,r.id);await IDB.del('aud',id);S.aud=S.aud.filter(x=>x.id!==id);await logA('AUDITORIA_EXCLUIDA','auditoria',id);S.draft.rascunho=true;S.touched=false;toast('Atendimento excluído.');A.voltar(true)},
  tab(t){S.tab=t;renderEditor()},
  set(path,v){setp(S.draft,path,v);S.dirty=S.touched=true;if(S.draft.rascunho)queueSave();if(path==='status')renderEditor()},
  idChange(v){const id=String(v).trim();if(!id)return;const p=S.aud.find(x=>x.id!==S.draft.id&&x.cliente.id===id&&x.cliente.nome!=='ANONIMIZADO'),c=S.draft.cliente;if(!p)return;let n=0;for(const k of['nome','cidade','bairro','endereco','telefone','lat','lon'])if((c[k]===''||c[k]==null)&&p.cliente[k]!==''&&p.cliente[k]!=null){c[k]=p.cliente[k];n++}if(n){S.dirty=S.touched=true;if(S.draft.rascunho)queueSave();renderEditor();toast('Dados do cliente preenchidos a partir de atendimento anterior.')}},
@@ -1350,7 +1507,7 @@ const A={
  tObs(i,m){const t=S.draft.tentativas[i];t.obs=t.obs?t.obs+'; '+m:m;A.set('tentQtd',S.draft.tentQtd);renderEditor()},
  tObsSet(i,v){S.draft.tentativas[i].obs=v;S.dirty=S.touched=true;if(S.draft.rascunho)queueSave()},
  pick(path,v){A.set(path,getp(S.draft,path)===v?'':v);renderEditor()},
- scan:scanCode,voz:vozObs,
+ scan:scanCode,voz:(i,p)=>AUD.ditar(i,p),audio:()=>AUD.open(),
  fotos(el,o){const f=[...el.files];el.value='';addPhotos(f,o)},
  verFoto(id){const p=S.photos.find(x=>x.id===id);if(!p)return;modal(`<img src="${p.url}" class="bigimg" alt="Evidência"><p class="mut">${fdh(p.m.ts)} · ${p.m.origem}${p.m.lat!=null?` · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${p.m.lat},${p.m.lon}">📍 ${p.m.lat.toFixed(5)}, ${p.m.lon.toFixed(5)}</a>`:' · sem coordenadas'} · ${(p.m.size/1024).toFixed(0)} KB (${p.m.w}×${p.m.h})</p><div class="row"><button class="btn" onclick="closeModal()">Fechar</button>${ro()?'':`<button class="btn danger" onclick="A.delFoto('${id}')">Excluir foto</button>`}</div>`)},
  async delFoto(id){await IDB.del('foto',id);const p=S.photos.find(x=>x.id===id);if(p)URL.revokeObjectURL(p.url);S.photos=S.photos.filter(x=>x.id!==id);S.draft.nFotos=S.photos.length;S.dirty=S.touched=true;queueSave();closeModal();renderEditor()},
@@ -1390,16 +1547,16 @@ const A={
  async cDel(n){if(S.aud.some(a=>a.cliente.cidade===n))return toast('Há atendimentos nesta cidade; não é possível remover.');if(S.cfg.cidades.length<2)return toast('Mantenha ao menos uma cidade.');S.cfg.cidades=S.cfg.cidades.filter(c=>c!==n);await saveCfg();await logA('CIDADE_REMOVIDA','cidade',n);admTab()},
  async cfgSave(){const n=(id,lo,hi)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=lo&&v<=hi?v:null},t=n('#cTo',1,120),r=n('#cRa',10,2000),p=n('#cPx',640,4000),q=n('#cQ',30,95);if([t,r,p,q].some(x=>x===null))return toast('Valores fora dos limites permitidos.');
   Object.assign(S.cfg,{timeout:t,raio:r,fotoPx:p,fotoQ:q,carimbo:$('#cCa').checked,gkey:$('#cGk').value.trim(),wapp:$('#cWa').value.replace(/\D/g,'')});await saveCfg();S.resetTimer&&S.resetTimer();await logA('CONFIG_ALTERADA','configuracoes');toast('Configurações salvas.')},
- async bkp(){const dump={v:1,app:'cristal-auditoria',ts:iso(),kv:{},st:{}};for(const k of['users','rec','cfg'])dump.kv[k]=await IDB.get('kv',k);for(const s of['aud','foto','ass','imp','log'])dump.st[s]=await IDB.all(s);
+ async bkp(){const dump={v:1,app:'cristal-auditoria',ts:iso(),kv:{},st:{}};for(const k of['users','rec','cfg'])dump.kv[k]=await IDB.get('kv',k);for(const s of['aud','foto','ass','imp','log','audio'])dump.st[s]=await IDB.all(s);
   const json=JSON.stringify(dump,(k,v)=>v instanceof Uint8Array?{$b:b64e(v)}:v);await logA('BACKUP','sistema');await entregarArquivo(TE.encode(json),'backup_cotec_auditoria_'+hoje()+'.json','application/json')},
  async rst(el){const f=el.files[0];el.value='';if(!f)return;let d;try{d=JSON.parse(await f.text(),(k,v)=>v&&typeof v==='object'&&typeof v.$b==='string'?b64d(v.$b):v)}catch(e){return toast('Arquivo de backup inválido.')}
   if(d.app!=='cristal-auditoria'||d.v!==1||!Array.isArray(d.kv&&d.kv.users)||!d.kv.cfg||!d.st||!Array.isArray(d.st.aud))return toast('Este arquivo não é um backup válido deste aplicativo.');
   if(!await ask(`Restaurar o backup de ${fdh(d.ts)}? <b>Todos os dados atuais deste aparelho serão substituídos</b> e você precisará entrar novamente.`,'Restaurar',true))return;
-  for(const s of['aud','foto','ass','imp','log'])await IDB.clear(s);for(const k of['users','rec','cfg'])if(d.kv[k])await IDB.put('kv',d.kv[k],k);for(const s of['aud','foto','ass','imp','log'])for(const r of d.st[s]||[])await IDB.put(s,r);
+  for(const s of['aud','foto','ass','imp','log','audio'])await IDB.clear(s);for(const k of['users','rec','cfg'])if(d.kv[k])await IDB.put('kv',d.kv[k],k);for(const s of['aud','foto','ass','imp','log','audio'])for(const r of d.st[s]||[])await IDB.put(s,r);
   await logout();toast('Backup restaurado. Entre com um usuário do backup.',6000)},
  async anon(){const id=$('#anId').value.trim();if(!id)return toast('Informe o ID do cliente.');const l=S.aud.filter(a=>a.cliente.id===id);if(!l.length)return toast('Nenhum atendimento com este ID.');
   if(!await ask(`Anonimizar o cliente ${esc(id)} em ${l.length} atendimento(s)? Dados pessoais, fotos e assinaturas serão apagados definitivamente.`,'Anonimizar',true))return;
-  for(const a of l){Object.assign(a.cliente,{nome:'ANONIMIZADO',endereco:'',telefone:'',bairro:'',lat:null,lon:null});a.gps=null;a.nFotos=0;a.ass={};for(const s of['foto','ass'])for(const r of await IDB.byAud(s,a.id))await IDB.del(s,r.id);await persistAud(a)}
+  for(const a of l){Object.assign(a.cliente,{nome:'ANONIMIZADO',endereco:'',telefone:'',bairro:'',lat:null,lon:null});a.gps=null;a.nFotos=0;a.audios=[];a.nAudio=0;a.ass={};for(const s of['foto','ass','audio'])for(const r of await IDB.byAud(s,a.id))await IDB.del(s,r.id);await persistAud(a)}
   await logA('LGPD_ANONIMIZACAO','cliente',id,{atendimentos:l.length});toast('Cliente anonimizado.')},
  wipe(){modal(`<h3>Apagar todos os dados</h3><p>Isto remove <b>permanentemente</b> usuários, atendimentos, fotos e configurações deste aparelho. Gere um backup antes. Digite <b>APAGAR</b> para confirmar.</p><input id="wT" autocapitalize="characters"><div class="row"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn danger" onclick="A.wipeOk()">Apagar tudo</button></div>`)},
  async wipeOk(){if($('#wT').value.trim()!=='APAGAR')return toast('Digite APAGAR para confirmar.');IDB.db.close();await new Promise(r=>{const q=indexedDB.deleteDatabase('cristal_auditoria');q.onsuccess=q.onerror=q.onblocked=r});localStorage.removeItem('cristal_user');location.reload()}};
