@@ -189,6 +189,9 @@ th{background:#0d1526}:root[data-theme=light] th{background:var(--card)}
 .ndbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ndbt .btn{flex:1 1 150px}
 .ndac{margin:6px 0 0;padding-left:18px}.ndac li{margin:4px 0}
 .nds .stat{font-weight:700;font-size:12px;color:var(--mut)}
+
+/* modo leve (celular): sem animações infinitas nem brilhos animados */
+.lowfx .ck *,.lowfx .ck *::before,.lowfx .ck *::after{animation:none!important}.lowfx .heat{display:none}.lowfx .card,.lowfx .sec,.lowfx .dc,.lowfx .kpi,.lowfx .tent,.lowfx .mbox{box-shadow:none!important}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="C.O.T.E.C"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body>
 <div id="auth" class="hide"></div>
 <div id="shell" class="hide"><header class="top"><div class="brand"><i></i><div><b>C.O.T.E.C</b><small>Controle técnico de auditoria de campo</small></div></div><span id="net" class="chip"></span><button class="ibtn w" onclick="A.theme()" aria-label="Alternar modo escuro">◐</button><button class="ibtn w" id="who" onclick="A.menu()"></button></header><main id="view"></main><nav id="nav"></nav></div>
@@ -398,14 +401,14 @@ async function doLogin(){const u=$('#lU').value.trim().toLowerCase(),p=$('#lP').
  if(!vault){lk.f++;if(lk.f>=5){lk.ate=Date.now()+15*60000;lk.f=0}await IDB.put('kv',lk,'lock:'+u);S.user=null;return aErr('Usuário ou senha inválidos.')}
  await IDB.del('kv','lock:'+u);S.vault=vault;S.user={username:usr.username,nome:usr.nome,perfil:usr.perfil};
  if($('#lR').checked)localStorage.setItem('cristal_user',u);else localStorage.removeItem('cristal_user');
- await loadAll();S.loginAt=Date.now();await logA('LOGIN','usuario',u);startTimer();S.view='central';$('#auth').classList.add('hide');$('#shell').classList.remove('hide');render();
+ await loadAll();S.loginAt=Date.now();await logA('LOGIN','usuario',u);startTimer();S.view=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820)?'list':'central';$('#auth').classList.add('hide');$('#shell').classList.remove('hide');render();
  if(usr.trocar)A.senha(true)}
 async function doRecover(){const u=$('#rU').value.trim().toLowerCase(),c=$('#rC').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase(),p=$('#rP').value;
  if(!senhaForte(p))return aErr('A nova senha deve ter no mínimo 10 caracteres, com letras e números.');
  const rec=await IDB.get('kv','rec'),users=(await IDB.get('kv','users'))||[],usr=users.find(x=>x.username===u);
  if(!rec||rec.user!==u||!usr)return aErr('Código ou usuário inválido.');let vault;try{vault=await unwrapVault(rec.w,c)}catch(e){return aErr('Código ou usuário inválido.')}
  usr.w=await wrapVault(vault,p);usr.ativo=true;usr.trocar=false;await IDB.put('kv',users,'users');await IDB.del('kv','lock:'+u);toast('Senha redefinida. Faça login.');renderAuth('login')}
-function startTimer(){const go=()=>{clearTimeout(S.tm);if(S.user)S.tm=setTimeout(()=>logout(true),Math.max(1,S.cfg.timeout)*60000)};S.resetTimer=go;go()}
+function startTimer(){const go=()=>{clearTimeout(S.tm);clearTimeout(S.tw);if(S.user){const ms=Math.max(1,S.cfg.timeout)*60000;S.tm=setTimeout(()=>logout(true),ms);if(ms>=120000)S.tw=setTimeout(()=>{if(S.user)toast('Bloqueio automático por inatividade em 1 minuto. Toque na tela para continuar.',9000)},ms-60000)}};S.resetTimer=go;go()}
 ['click','keydown','touchstart','pointerdown'].forEach(e=>addEventListener(e,()=>S.resetTimer&&S.resetTimer(),{passive:true}));
 async function logout(auto){typeof CK!=='undefined'&&CK.stop();typeof GM!=='undefined'&&GM.stop();if(S.draft&&S.draft.rascunho)await flushDraft();if(S.user)await logA(auto?'SESSAO_EXPIRADA':'LOGOUT','usuario',S.user.username);
  clearTimeout(S.tm);S.resetTimer=null;S.photos.forEach(p=>URL.revokeObjectURL(p.url));Object.assign(S,{user:null,vault:null,aud:[],users:[],cfg:null,draft:null,photos:[],dirty:false,prev:null});closeModal();await renderAuth('login');if(auto)setTimeout(()=>aErr('Sessão encerrada por inatividade.'),50)}
@@ -420,7 +423,7 @@ const getPos=(o={})=>new Promise((res,rej)=>{if(!navigator.geolocation)return re
 const visible=()=>S.aud.filter(a=>S.user.perfil==='TECNICO'?a.tecnico.user===S.user.username:S.user.perfil==='SUPERVISOR'?!a.rascunho:true);
 function filtered(){const f=S.f,q=nk(f.q);return visible().filter(a=>(!q||nk(a.cliente.nome+a.cliente.id+a.cliente.endereco).includes(q))&&(!f.st||a.status===f.st)&&(!f.cid||a.cliente.cidade===f.cid)&&(!f.tec||a.tecnico.user===f.tec)&&(!f.de||a.data>=f.de)&&(!f.ate||a.data<=f.ate)).sort((x,y)=>(y.data+y.hora).localeCompare(x.data+x.hora)||y.criado.localeCompare(x.criado))}
 const opts=(l,v,all)=>(all?`<option value="">${all}</option>`:'')+l.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
-function render(){if(!S.user)return;$('#auth').classList.add('hide');$('#shell').classList.remove('hide');if(S.view!=='central')CK.stop();GM.idle();$('#view').classList.toggle('wide',S.view==='central');drawNav();({central:()=>CK.render(),list:vList,edit:renderEditor,dash:vDash,files:vFiles,admin:vAdmin}[S.view]||vList)()}
+function render(){if(!S.user)return;$('#auth').classList.add('hide');$('#shell').classList.remove('hide');CK.fx0();if(S.view!=='central')CK.stop();GM.idle();$('#view').classList.toggle('wide',S.view==='central');drawNav();({central:()=>CK.render(),list:vList,edit:renderEditor,dash:vDash,files:vFiles,admin:vAdmin}[S.view]||vList)()}
 function drawNav(){const it=[['central','🧭','Central'],['list','📋','Atendimentos']];if(can.dash())it.push(['dash','📊','Dashboard']);it.push(['files','📁','Arquivos']);if(can.admin())it.push(['admin','⚙️','Admin']);
  $('#nav').innerHTML=it.map(([v,i,l])=>`<button class="${S.view===v||(S.view==='edit'&&v==='list')?'on':''}" onclick="A.go('${v}')"><span>${i}</span>${l}</button>`).join('');$('#who').textContent=S.user.nome.split(' ')[0]+' · '+perfilNome[S.user.perfil];$('#nav').classList.toggle('hide',S.view==='edit')}
 /* ---------- lista ---------- */
@@ -618,6 +621,32 @@ async function admTab(){const c=$('#admc');
  else{const L=(await IDB.all('log')).slice(-200).reverse();c.innerHTML=`<section class="dc"><h3>Registro de auditoria (últimos 200)</h3><div class="tw"><table><tr><th>Data/Hora</th><th>Usuário</th><th>Ação</th><th>Ref.</th></tr>${L.map(l=>`<tr><td>${fdh(l.ts)}</td><td>${esc(l.user||'—')}</td><td>${esc(l.acao)}</td><td>${esc(l.eid||'')}</td></tr>`).join('')}</table></div></section>`}}
 
 /* ===== AÇÕES (ligação UI → lógica) e inicialização ===== */
+/* =====================================================================
+   REDE DE SEGURANÇA DE ERROS
+   - Registra erros de JavaScript (window.onerror / promessas rejeitadas) no log do app
+     (ação ERRO_JS, visível em Admin > Logs) e em localStorage (cristal_lasterr), que
+     sobrevive se o app fechar. Mostra um aviso curto, sem travar a tela.
+   - 3 erros em 30 s na Central: liga sozinho o modo leve.
+   - Não envia nada para fora do aparelho.
+   ===================================================================== */
+const SAFE=(()=>{
+ let hits=[],lastShow=0,lastMsg='',lastLog=0;
+ const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const last=()=>{try{const o=JSON.parse(g('cristal_lasterr')||'null');return o&&Date.now()-o.t<7*864e5?o:null}catch(e){return null}};
+ function banner(msg){const now=Date.now();if(now-lastShow<10000)return;lastShow=now;
+  let b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.setAttribute('role','status');b.style.cssText='position:fixed;left:8px;right:8px;bottom:76px;z-index:300;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:12px;font:13px/1.35 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)';document.body.appendChild(b)}
+  b.textContent='Ocorreu um erro, mas o app continua funcionando: '+msg;b.style.display='block';clearTimeout(b._t);b._t=setTimeout(()=>{b.style.display='none'},9000)}
+ function rec(msg,src,line){try{msg=String(msg==null?'erro':msg).slice(0,300);const t=Date.now(),file=String(src||'').split('/').pop().slice(0,60);
+   s('cristal_lasterr',JSON.stringify({t,msg,src:file,line:line||null}));
+   hits=hits.filter(x=>t-x<30000);hits.push(t);
+   try{if(!(msg===lastMsg&&t-lastLog<5000)&&typeof logA==='function'&&typeof S!=='undefined'&&S.user){lastMsg=msg;lastLog=t;logA('ERRO_JS','app',null,{msg,src:file,line:line||null,view:S.view||null})}}catch(e){}
+   banner(msg);
+   if(hits.length>=3&&g('cristal_fx')!=='low'){s('cristal_fx','low');if(typeof S!=='undefined'&&S.view==='central'&&typeof CK!=='undefined')setTimeout(()=>{try{CK.render()}catch(e){}},300)}
+  }catch(e){}}
+ addEventListener('error',e=>rec(e.message,e.filename,e.lineno));
+ addEventListener('unhandledrejection',e=>{const r=e.reason;rec(r&&r.message?r.message:r)});
+ return{rec,last}})();
+
 /* =====================================================================
    CAMADA DE DADOS SIMULADOS (DEMONSTRAÇÃO)
    - Isolada: não lê nem escreve S, IDB, localStorage ou rede.
@@ -1119,7 +1148,9 @@ const SAT=(()=>{
    ===================================================================== */
 const CK=(()=>{
  const RM=matchMedia('(prefers-reduced-motion: reduce)');
- const low=()=>RM.matches||localStorage.getItem('cristal_fx')==='low'||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
+ const phone=()=>{try{return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820}catch(e){return false}};
+ const low=()=>{if(RM.matches)return true;let p=null;try{p=localStorage.getItem('cristal_fx')}catch(e){}if(p==='low')return true;if(p==='normal')return false;return phone()||!!(navigator.deviceMemory&&navigator.deviceMemory<=4)||!!(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)};
+ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
  const st={on:false,timers:[],map:null,mapKind:'vale',vz:1,mapSrc:'sat',mapNote:'',mode:'full',sel:null,col:{},diag:null,cal:null,sig:{},anim:{},seq:0,notif:0,days:7,logs:[],bat:null,gps:'—',lastT:0};
  const $e=id=>document.getElementById(id),clamp=DEMO.clamp;
  const tag=k=>k==='real'?'<span class="tg real" title="Dado real do aplicativo (somente leitura)">REAL</span>':'<span class="tg demo" title="DEMONSTRAÇÃO: valor simulado, apenas visual. Não é informação oficial e nunca é gravado, exportado ou enviado.">DEMO</span>';
@@ -1191,7 +1222,7 @@ const CK=(()=>{
   const m=R.mine(),td=m.filter(a=>a.data===hoje()),P=R.pick();$e('quick').innerHTML=`<h4>Informações rápidas ${tag('real')}</h4><div class="qg"><div><small>Hoje</small><b class="mono">${td.length}</b></div><div><small>Em aberto</small><b class="mono">${m.filter(R.open).length}</b></div><div><small>Próximo</small><b class="mono">${P.cur?esc(P.cur.hora):'—'}</b></div><div><small>Total</small><b class="mono">${m.length}</b></div></div>`}
  function drawNotif(){const n=DEMO.NOTIF[st.notif%DEMO.NOTIF.length];const e=$e('nt');if(e)e.innerHTML=`<h4>Notificações ${tag('demo')}</h4><div class="al ${n[0]==='info'?'ok':n[0]}" key="${st.notif}"><i></i>${n[1]}</div>`}
  /* ---------- gráficos ---------- */
- function cvs(c){const d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=+c.getAttribute('height');if(!w)return null;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return{x,w,h}}
+ function cvs(c){const d=Math.min(devicePixelRatio||1,low()?1:2),w=c.clientWidth,h=+c.getAttribute('height');if(!w)return null;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return{x,w,h}}
  const GR={donut(c,v,p){const g=cvs(c);if(!g)return;const{x,w,h}=g,r=Math.min(w,h)/2-8,cx=w/2,cy=h/2,t=v.reduce((s,a)=>s+a[0],0)||1;let a0=-Math.PI/2;x.lineWidth=13;x.lineCap='butt';x.strokeStyle='rgba(120,160,220,.15)';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
    for(const[n,col]of v){const a=n/t*Math.PI*2*p;if(n>0){x.strokeStyle=col;x.shadowColor=col;x.shadowBlur=8;x.beginPath();x.arc(cx,cy,r,a0,a0+a);x.stroke();x.shadowBlur=0}a0+=a}x.fillStyle='#e6eefc';x.font='700 20px ui-monospace,monospace';x.textAlign='center';x.fillText(Math.round(v[0][0]/t*100*p)+'%',cx,cy+3);x.fillStyle='#8da2c4';x.font='10px system-ui';x.fillText('concluídas',cx,cy+17)},
   bars(c,L,V,p,col){const g=cvs(c);if(!g)return;const{x,w,h}=g,mx=Math.max(1,...V),bw=(w-10)/V.length;x.font='9px system-ui';x.textAlign='center';V.forEach((v,i)=>{const bh=(h-24)*v/mx*p,bx=6+i*bw;const gr=x.createLinearGradient(0,h-16-bh,0,h-16);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(47,123,255,.25)');x.fillStyle=gr;x.fillRect(bx+bw*.18,h-16-bh,bw*.64,bh);if(V.length<=10||i%5===0){x.fillStyle='#8da2c4';x.fillText(L[i],bx+bw/2,h-4)}if(v&&p>.9&&V.length<=10){x.fillStyle='#e6eefc';x.fillText(v,bx+bw/2,h-20-bh)}})},
@@ -1249,6 +1280,7 @@ const CK=(()=>{
   if(st.mapSrc==='sat'){const bx=$e('valeBox');if(!bx)return;if(SAT.mounted()&&bx.querySelector('.satv')){SAT.update(m);return}
    SAT.mount(bx,{names:CITIES.map(c=>c.n),counts:m,onFail:()=>{st.mapSrc='esq';st.mapNote='Não foi possível carregar as imagens de satélite (verifique a internet). Exibindo o mapa esquemático.';drawVale()}});return}
   SAT.unmount();document.querySelectorAll('.mtool [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===st.mapSrc));
+  const sig=JSON.stringify([...m])+'|'+st.mapNote,bx0=$e('valeBox');if(bx0&&st._vs===sig&&bx0.querySelector('svg'))return;st._vs=sig;
   const mx=Math.max(1,...m.values()),q=s=>s.replace(/'/g,"\\'");
   const nomes=Object.keys(MAPPOS);
   const ORD=['jaguaquara','maracas','ubaira','itirucu','lajedo','cravolandia','laje','mutuipe','sao miguel','jiquirica'],nk=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),all=CITIES.map(c=>c.n);
@@ -1257,9 +1289,10 @@ const CK=(()=>{
   const chips=ordered.length?`<div class="cchips" aria-label="Cidades (da esquerda para a direita)">${ordered.map(n=>`<button class="cchip" onclick="CK.city('${q(n)}')">${esc(n)}${m.get(n)?` <b>${m.get(n)}</b>`:''}</button>`).join('')}</div>`:'';
   $e('valeBox').innerHTML=`${st.mapNote?`<div class="mapnote" role="status">${esc(st.mapNote)}</div>`:''}<svg viewBox="0 0 ${MAPW} ${MAPH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa da Bacia do Rio Jiquiriçá"><image href="${MAPHD}" x="0" y="0" width="${MAPW}" height="${MAPH}"/>${g}</svg>${chips}`;const s=document.querySelector('#valeBox svg');if(s)s.style.transform='scale('+st.vz+')'}
  /* ---------- ciclo de vida ---------- */
- async function refreshReal(){if(!st.on)return;try{st.logs=(await IDB.all('log')).filter(l=>l.user===S.user.username).reverse().slice(0,200)}catch(e){}if(!st.on)return;$e('osBody').innerHTML=osBody();drawCal();drawInfo();drawProd();drawBar();tele();if(st.mapKind==='vale')drawVale()}
- function start(){st.timers.push(setInterval(tickClock,1000));st.timers.push(setInterval(()=>{DEMO.tick();drawHealth();drawAir()},low()?2000:1000));st.timers.push(setInterval(refreshReal,20000));st.timers.push(setInterval(()=>{st.notif++;drawNotif()},6500));
-  if(!low())st.timers.push(setInterval(drawAir,60));
+ async function refreshReal(){if(!st.on)return;if(!st._lt||Date.now()-st._lt>120000){st._lt=Date.now();try{st.logs=(await IDB.all('log')).filter(l=>l.user===S.user.username).reverse().slice(0,200)}catch(e){}}if(!st.on)return;$e('osBody').innerHTML=osBody();drawCal();drawInfo();drawProd();drawBar();tele();if(st.mapKind==='vale')drawVale()}
+ function start(){const vis=f=>()=>{if(!document.hidden&&st.on)f()};
+  lsSet('cristal_crash','1');st.timers.push(setTimeout(()=>lsSet('cristal_crash',null),20000));
+  st.timers.push(setInterval(vis(tickClock),1000));st.timers.push(setInterval(vis(()=>{if(st.mode==='map'&&!st.sel)return;DEMO.tick();drawHealth()}),low()?2500:1000));st.timers.push(setInterval(vis(refreshReal),low()?30000:20000));st.timers.push(setInterval(vis(()=>{st.notif++;drawNotif()}),low()?9000:6500));
   navigator.getBattery&&navigator.getBattery().then(b=>{st.bat=b;const u=()=>st.on&&drawBar();b.onlevelchange=b.onchargingchange=u;u()}).catch(()=>{});
   navigator.permissions&&navigator.permissions.query({name:'geolocation'}).then(p=>{st.gps=p.state;p.onchange=()=>{st.gps=p.state;st.on&&drawBar()}}).catch(()=>{});
   const nc=navigator.connection;nc&&(nc.onchange=()=>st.on&&drawBar())}
@@ -1267,13 +1300,14 @@ const CK=(()=>{
   modal(`<div class="welc" id="welcBox"><div class="wlogo"><i></i><div><b>C.O.T.E.C</b><small>Controle técnico de auditoria de campo</small></div></div><h3>${sd}, ${esc(nm)}!</h3><p>Seja bem-vindo(a) ao C.O.T.E.C${pf?` · <b>${esc(pf)}</b>`:''}.</p><p class="mut">Sua Central Operacional está pronta: acompanhe os atendimentos, o mapa do Vale do Jiquiriçá e registre suas auditorias de campo com segurança, mesmo sem internet.</p><button class="btn pri big" id="welcOk">Começar</button></div>`,'welcm');
   const ok=document.getElementById('welcOk');if(ok){ok.onclick=()=>closeModal();ok.focus()}setTimeout(()=>{if(document.getElementById('welcBox'))closeModal()},12000)}
  const api={
-  render(){api.stop();$('#view').innerHTML=skeleton();st.on=true;document.documentElement.classList.toggle('lowfx',low());
+  render(){const crashed=!st.on&&lsGet('cristal_crash')==='1';if(crashed)lsSet('cristal_fx','low');api.stop();st._vs=null;st._lt=0;$('#view').innerHTML=skeleton();st.on=true;document.documentElement.classList.toggle('lowfx',low());
       document.querySelectorAll('.seg button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===(b.closest('.seg').querySelector('[data-k=city]')?st.mapKind:(st.view2d?'2d':'3d'))));
-   $e('fxb').classList.toggle('on',low());$e('osBody').innerHTML=osBody();drawCal();drawInfo();drawNotif();drawProd();drawHealth();drawAmb();tickClock();drawBar();mountMap();api.kind(st.mapKind,true);start();refreshReal();welcome();addEventListener('resize',api._rs=()=>{st.on&&(drawProd(),drawHealth())})},
-  stop(){SAT.unmount();st.on=false;st.timers.forEach(t=>{clearInterval(t);clearTimeout(t)});st.timers=[];if(st.map){st.map.stop();st.map=null}st.anim={};st.sel=null;st.diag=null;removeEventListener('resize',api._rs||(()=>{}))},
+   $e('fxb').classList.toggle('on',low());$e('osBody').innerHTML=osBody();drawCal();drawInfo();drawNotif();drawProd();drawHealth();drawAmb();tickClock();drawBar();mountMap();api.kind(st.mapKind,true);start();refreshReal();welcome();if(crashed)setTimeout(()=>{const le=SAFE.last();toast('O app fechou logo após abrir da última vez. Modo leve ativado (botão Efeitos muda).'+(le?' Último erro: '+le.msg:''),9000)},900);addEventListener('resize',api._rs=()=>{st.on&&(drawProd(),drawHealth())})},
+  stop(){if(st.on)lsSet('cristal_crash',null);SAT.unmount();st.on=false;st.timers.forEach(t=>{clearInterval(t);clearTimeout(t)});st.timers=[];if(st.map){st.map.stop();st.map=null}st.anim={};st.sel=null;st.diag=null;removeEventListener('resize',api._rs||(()=>{}))},
   toggle(id){st.col[id]=!st.col[id];$e(id).classList.toggle('col',!!st.col[id]);setTimeout(()=>{st.map&&st.map.resize();drawProd()},50)},
   mode(m){st.mode=m;$e('ck').dataset.mode=m;document.querySelectorAll('.seg button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));setTimeout(()=>{drawProd();drawHealth()},60)},
-  fx(){localStorage.setItem('cristal_fx',low()?'normal':'low');api.render()},
+  fx0(){document.documentElement.classList.toggle('lowfx',low())},
+  fx(){lsSet('cristal_fx',low()?'normal':'low');api.render()},
   view(v){st.view2d=v==='2d';st.map&&st.map.setMode(v);document.querySelectorAll('.mtool .seg:first-child button').forEach(b=>b.classList.toggle('on',b.dataset.k===v));$e('mTilt').disabled=v==='2d'},
   kind(k,init){st.mapKind=k;document.querySelectorAll('.mtool .seg:nth-child(2) button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));document.querySelectorAll('.mtool .seg:first-child button').forEach(b=>b.classList.toggle('on',b.dataset.k===(st.view2d?'2d':'3d')));$e('valeBox').style.display=k==='vale'?'block':'none';if(k==='vale')drawVale()},
   city(nome){const L=R.mine().filter(a=>a.cliente.cidade===nome).sort((x,y)=>R.when(x)-R.when(y));
