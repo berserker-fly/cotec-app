@@ -178,6 +178,17 @@ th{background:#0d1526}:root[data-theme=light] th{background:var(--card)}
 }
 
 .cnm{font:700 27px Inter,system-ui,sans-serif;fill:#fff;stroke:#050914;stroke-width:6px;paint-order:stroke fill;stroke-linejoin:round;cursor:pointer;letter-spacing:.01em}.cty:hover .cnm,.cty:focus .cnm{fill:#27e1ff}
+/* ---- Identificar rede / diagnóstico do cliente ---- */
+.ndbtn{margin:0 0 10px}
+.mbox.ndbox{max-width:640px;width:100%;max-height:92dvh;overflow:auto}
+.ndm h4{margin:14px 0 6px}.ndr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.ndr>div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.ndr small{display:block;color:var(--mut);font-size:11px}.ndr b{font-size:15px}
+.nds-l{display:grid;gap:8px}.nds{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.ndsh{width:100%;min-height:56px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:0;background:none;cursor:pointer;text-align:left}
+.ndsh b{flex:1}.ndsh .ic{width:30px;height:30px;flex:none}.ndb{padding:4px 12px 12px;border-top:1px solid var(--line)}
+.ndbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ndbt .btn{flex:1 1 150px}
+.ndac{margin:6px 0 0;padding-left:18px}.ndac li{margin:4px 0}
+.nds .stat{font-weight:700;font-size:12px;color:var(--mut)}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="C.O.T.E.C"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body>
 <div id="auth" class="hide"></div>
 <div id="shell" class="hide"><header class="top"><div class="brand"><i></i><div><b>C.O.T.E.C</b><small>Controle técnico de auditoria de campo</small></div></div><span id="net" class="chip"></span><button class="ibtn w" onclick="A.theme()" aria-label="Alternar modo escuro">◐</button><button class="ibtn w" id="who" onclick="A.menu()"></button></header><main id="view"></main><nav id="nav"></nav></div>
@@ -447,7 +458,7 @@ const pick=(path,list,colors)=>`<div class="opts">${list.map(x=>`<button class="
 function tabInf(a){return`<div class="sec"><h3>Dados Técnicos</h3>${inp('tipo','Tipo de atendimento',{list:'dlTipo',ph:'Ex.: Instalação, Manutenção, Auditoria'})}<datalist id="dlTipo"><option>Instalação</option><option>Manutenção</option><option>Auditoria pós-instalação</option><option>Troca de equipamento</option></datalist>
  ${fld('tecnologia','Tecnologia',pick('tecnologia',TECNOLOGIAS),{})}</div>
  <div class="sec"><h3>Equipamento Instalado</h3>${inp('eq.marca','Marca')}${inp('eq.modelo','Modelo')}${inp('eq.serie','Número de Série',{after:'<button class="ibtn" title="Ler código de barras" onclick="A.scan(\'eq.serie\')">▦</button>'})}</div>
- ${secRetirada(a)}
+ ${secRetirada(a)}${ND.sec(a)}
  <div class="sec">${fld('qualidade','Qualidade do Serviço',pick('qualidade',QUALIDADES))}${fld('resultado','Resultado da Auditoria',pick('resultado',RESULTADOS,RESC))}
  ${fld('obs','Observações Técnicas',`<textarea rows="5" ${ro()?'disabled':''} id="obsT" oninput="A.set('obs',this.value)" placeholder="Digite ou use o microfone">${esc(a.obs)}</textarea>${ro()?'':'<button class="btn" onclick="A.voz(\'obsT\',\'obs\')">🎤 Ditar observação</button>'}`)}</div>`}
 /* fotos */
@@ -565,13 +576,13 @@ async function confirmarImport(){const p=S.prev;if(!p)return;const sel=$('#impTe
 const gpsTxt=a=>{const s=gpsEval(a);return{s:s.status,d:s.dist==null?null:Math.round(s.dist*10)/10}};
 async function thumb(bytes,mime,max,q=.75){const bm=await createImageBitmap(new Blob([bytes],{type:mime})),sc=Math.min(1,max/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*sc)),h=Math.max(1,Math.round(bm.height*sc)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h);bm.close&&bm.close();const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return{jpeg:new Uint8Array(await b.arrayBuffer()),w,h}}
 async function mediaDe(a){const fs=[],ss=[];for(const r of await IDB.byAud('foto',a.id))fs.push({m:await decJ(r.m),b:await decB(r.b)});for(const r of await IDB.byAud('ass',a.id))ss.push({tipo:r.tipo,m:await decJ(r.m),b:await decB(r.b)});fs.sort((x,y)=>x.m.ts.localeCompare(y.m.ts));return{fs,ss}}
-async function gerarXlsx(list,prog){const H=['ID Atendimento','ID Cliente','Nome do Cliente','Cidade','Bairro','Endereço','Telefone','Data da Auditoria','Hora da Auditoria','Técnico Responsável','Status Atendimento','Tentativas de contato','Tipo de atendimento','Tecnologia','Marca','Modelo','Número de Série','Qualidade do Serviço','Resultado da Auditoria','Observações Técnicas','Latitude','Longitude','Precisão GPS (m)','Data/Hora da captura GPS','Validação GPS','Distância do endereço (m)','Fotos','Assinatura do cliente','Assinatura do técnico'];
+async function gerarXlsx(list,prog){const H=['ID Atendimento','ID Cliente','Nome do Cliente','Cidade','Bairro','Endereço','Telefone','Data da Auditoria','Hora da Auditoria','Técnico Responsável','Status Atendimento','Tentativas de contato','Tipo de atendimento','Tecnologia','Marca','Modelo','Número de Série','Qualidade do Serviço','Resultado da Auditoria','Observações Técnicas','Latitude','Longitude','Precisão GPS (m)','Data/Hora da captura GPS','Validação GPS','Distância do endereço (m)','Fotos','Assinatura do cliente','Assinatura do técnico','Diagnóstico de rede'];
  const R=[H],T=[['ID Atendimento','ID Cliente','Nº','Data/Hora da tentativa','Observação']],F=[['ID Atendimento','ID Cliente','Foto','Data/Hora','Origem','Latitude','Longitude']],G=[['ID Atendimento','ID Cliente','Tipo','Assinada em','Imagem']],fi=[],gi=[],fh={},gh={};let i=0;
- for(const a of list){prog&&prog(++i,list.length);const g=gpsTxt(a),c=a.cliente;R.push([a.id,c.id,c.nome,c.cidade,c.bairro,c.endereco,c.telefone,a.data,a.hora,a.tecnico.nome,a.status,a.tentQtd,a.tipo,a.tecnologia,a.eq.marca,a.eq.modelo,a.eq.serie,a.qualidade,a.resultado,a.obs,a.gps?a.gps.lat:null,a.gps?a.gps.lon:null,a.gps?Math.round(a.gps.prec):null,a.gps?a.gps.ts:'',g.s,g.d,a.nFotos||0,a.ass.CLIENTE?fdh(a.ass.CLIENTE):'',a.ass.TECNICO?fdh(a.ass.TECNICO):'']);
+ for(const a of list){prog&&prog(++i,list.length);const g=gpsTxt(a),c=a.cliente;R.push([a.id,c.id,c.nome,c.cidade,c.bairro,c.endereco,c.telefone,a.data,a.hora,a.tecnico.nome,a.status,a.tentQtd,a.tipo,a.tecnologia,a.eq.marca,a.eq.modelo,a.eq.serie,a.qualidade,a.resultado,a.obs,a.gps?a.gps.lat:null,a.gps?a.gps.lon:null,a.gps?Math.round(a.gps.prec):null,a.gps?a.gps.ts:'',g.s,g.d,a.nFotos||0,a.ass.CLIENTE?fdh(a.ass.CLIENTE):'',a.ass.TECNICO?fdh(a.ass.TECNICO):'',ND.txt(a,' | ')]);
   a.tentativas.forEach((t,k)=>T.push([a.id,c.id,k+1,t.dh,t.obs]));const md=await mediaDe(a);
   for(const f of md.fs){const r=F.length,th=await thumb(f.b,'image/jpeg',150,.7);F.push([a.id,c.id,'',f.m.ts,f.m.origem,f.m.lat,f.m.lon]);fi.push({row:r,col:2,jpeg:th.jpeg,w:th.w,h:th.h});fh[r]=th.h+6}
   for(const s of md.ss){const r=G.length,th=await thumb(s.b,'image/png',180,.8);G.push([a.id,c.id,s.tipo,s.m.ts,'']);gi.push({row:r,col:4,jpeg:th.jpeg,w:th.w,h:th.h});gh[r]=th.h+6}}
- return LIB.xlsxWrite([{name:'Auditorias',rows:R,widths:[38,12,28,18,16,28,16,14,12,22,16,12,20,14,12,12,18,16,20,40,12,12,12,22,18,14,8,20,20]},{name:'Tentativas',rows:T,widths:[38,12,6,24,50]},{name:'Fotos',rows:F,widths:[38,12,24,22,10,12,12],images:fi,rowHeights:fh},{name:'Assinaturas',rows:G,widths:[38,12,10,24,28],images:gi,rowHeights:gh}])}
+ return LIB.xlsxWrite([{name:'Auditorias',rows:R,widths:[38,12,28,18,16,28,16,14,12,22,16,12,20,14,12,12,18,16,20,40,12,12,12,22,18,14,8,20,20,60]},{name:'Tentativas',rows:T,widths:[38,12,6,24,50]},{name:'Fotos',rows:F,widths:[38,12,24,22,10,12,12],images:fi,rowHeights:fh},{name:'Assinaturas',rows:G,widths:[38,12,10,24,28],images:gi,rowHeights:gh}])}
 const payloadRow=a=>({id:a.cliente.id,nome:a.cliente.nome,cidade:a.cliente.cidade,bairro:a.cliente.bairro,endereco:a.cliente.endereco,telefone:a.cliente.telefone,data:a.data,hora:a.hora,status:a.status,tecnico:a.tecnico.user});
 async function gerarPdf(list,prog){const pdf=new LIB.Pdf({title:'Relatório de Auditorias - C.O.T.E.C',payload:JSON.stringify({v:1,kind:'cristal-auditorias',auditorias:list.map(payloadRow)})}),e=S.ex;
  pdf.text(pdf.M,pdf.y,'C.O.T.E.C',20,true,[11,61,145]);pdf.y+=28;pdf.para('Relatório de Auditorias Técnicas',{size:14,bold:true});pdf.para(`Gerado em ${fdh(iso())} por ${S.user.nome} (${perfilNome[S.user.perfil]}) · ${list.length} atendimento(s)`,{size:9,color:[90,90,90]});
@@ -579,7 +590,7 @@ async function gerarPdf(list,prog){const pdf=new LIB.Pdf({title:'Relatório de A
  const ok=list.filter(a=>a.resultado),conf=ok.filter(a=>a.resultado==='Conforme').length;pdf.heading('Resumo');pdf.table(['Status','Quantidade'],STATUS.map(s=>[s,list.filter(a=>a.status===s).length]),[300,215]);
  pdf.kv([['Taxa de conformidade',ok.length?(conf/ok.length*100).toFixed(1).replace('.',',')+'% ('+conf+' de '+ok.length+' avaliadas)':'—'],['Tentativas de contato (total)',String(list.reduce((s,a)=>s+a.tentQtd,0))]],170);
  let i=0;for(const a of list){prog&&prog(++i,list.length);pdf.newPage();const c=a.cliente,g=gpsEval(a);pdf.heading(`${c.nome} · ID ${c.id}`,13);
-  pdf.kv([['Data / Hora',fdata(a.data)+' '+a.hora],['Status',a.status],['Técnico responsável',a.tecnico.nome],['Cidade / Bairro',(c.cidade||'-')+' / '+(c.bairro||'-')],['Endereço',c.endereco],['Telefone',c.telefone],['Tipo / Tecnologia',(a.tipo||'-')+' / '+(a.tecnologia||'-')],['Equipamento',[a.eq.marca,a.eq.modelo].filter(Boolean).join(' ')+(a.eq.serie?' · série '+a.eq.serie:'')],['Equipamentos retirados',retTxt(a)],['Qualidade / Resultado',(a.qualidade||'-')+' / '+(a.resultado||'-')],
+  pdf.kv([['Data / Hora',fdata(a.data)+' '+a.hora],['Status',a.status],['Técnico responsável',a.tecnico.nome],['Cidade / Bairro',(c.cidade||'-')+' / '+(c.bairro||'-')],['Endereço',c.endereco],['Telefone',c.telefone],['Tipo / Tecnologia',(a.tipo||'-')+' / '+(a.tecnologia||'-')],['Equipamento',[a.eq.marca,a.eq.modelo].filter(Boolean).join(' ')+(a.eq.serie?' · série '+a.eq.serie:'')],['Equipamentos retirados',retTxt(a)],['Diagnóstico de rede',ND.txt(a)||'Não realizado'],['Qualidade / Resultado',(a.qualidade||'-')+' / '+(a.resultado||'-')],
    ['Geolocalização',a.gps?`${a.gps.lat.toFixed(6)}, ${a.gps.lon.toFixed(6)} (±${Math.round(a.gps.prec)} m) em ${fdh(a.gps.ts)} · ${g.status}${g.dist!=null?' · '+Math.round(g.dist)+' m do endereço':''}`:'Não capturada'],['Observações técnicas',a.obs]]);
   pdf.para(`Tentativas de contato: ${a.tentQtd}`,{size:11,bold:true});if(a.tentativas.length)pdf.table(['Data/Hora','Observação'],a.tentativas.map(t=>[fdh(t.dh),t.obs]),[130,385]);
   const md=await mediaDe(a);if(md.fs.length){pdf.para(`Evidências fotográficas (${md.fs.length})`,{size:11,bold:true});const W=(pdf.W-2*pdf.M-20)/3;let row=[];const flush=()=>{if(!row.length)return;const h=Math.max(...row.map(r=>r.h))+22;pdf.need(h);let x=pdf.M;for(const r of row){pdf.image(r.t.jpeg,r.t.w,r.t.h,x,pdf.y,r.w,r.h);pdf.text(x,pdf.y+r.h+2,fdh(r.m.ts)+(r.m.lat!=null?' · '+r.m.lat.toFixed(4)+','+r.m.lon.toFixed(4):''),6.5,false,[90,90,90]);x+=W+10}pdf.y+=h;row=[]};
@@ -881,6 +892,7 @@ const WAPP=(()=>{
    '*Retirada de equipamentos*',
    ...(retList(a).length?retList(a).map((r,i)=>`${i+1}) ${[r.tipo,r.marca,r.modelo].filter(Boolean).join(' ')||'Equipamento'}${r.serie?' · série '+r.serie:''}${r.estado?' · '+r.estado:''}${r.obs?' · '+r.obs:''}`):['Nenhum equipamento retirado']),
    '',
+   ...(a.diag&&ND.txt(a)?['*Diagnóstico de rede*',ND.txt(a),'']:[]),
    `*Registro fotográfico* (${fotos.length})`,
    ...(fotos.length?fotos.map((m,i)=>`${i+1}) ${fdhs(m.ts)} · ${loc(m,link)}${m.origem?' · '+m.origem:''}`):['Nenhuma foto registrada'])
   ].join('\n');
@@ -894,6 +906,151 @@ const WAPP=(()=>{
    if(!navigator.canShare||!navigator.canShare({files}))return toast('Este aparelho/navegador não permite compartilhar imagens direto. Envie as fotos pela galeria.');
    await navigator.share({files,title:'Fotos '+osCode(a),text:texto(a,md.fs.map(x=>x.m))})}catch(e){if(e&&e.name!=='AbortError')toast('Não foi possível compartilhar: '+((e&&e.message)||'erro'))}}
  return{texto,metas,enviar,fotos}})();
+
+/* =====================================================================
+   IDENTIFICAR REDE + DIAGNÓSTICO DO CLIENTE (dados reais, sem simulação)
+   - "Identificar rede": MEDE a conexão deste celular (tipo de rede, latência, perda,
+     estimativa de download). Não varre Wi-Fi nem lê a ONU (o navegador não permite).
+   - Os 6 itens (fibra, ONT/ONU, roteadores e rede, sinal óptico, conectividade,
+     alimentação) são checklists com leituras digitadas pelo técnico.
+   - Status por regras fixas (nenhum número aleatório). Limites editáveis (ADMIN) em S.cfg.nd.
+   - Campo aditivo: a.diag = {v,ts,rede,itens,res} (ausente = não realizado).
+   - Nada daqui usa os valores de DEMONSTRAÇÃO do cockpit.
+   ===================================================================== */
+const ND=(()=>{
+ const DEF={rxOkMin:-25,rxOkMax:-8,rxCrit:-28,latWarn:60,latBad:150,vOkMin:11.4,vOkMax:12.6,vWarnMin:10.8,vWarnMax:13.2};
+ const LABL={rxOkMin:'Rx: limite inferior OK (dBm)',rxOkMax:'Rx: limite superior OK (dBm)',rxCrit:'Rx: abaixo disto é crítico (dBm)',latWarn:'Latência: atenção acima de (ms)',latBad:'Latência: crítico acima de (ms)',vOkMin:'Tensão da fonte: OK a partir de (V)',vOkMax:'Tensão da fonte: OK até (V)',vWarnMin:'Tensão: atenção a partir de (V)',vWarnMax:'Tensão: atenção até (V)'};
+ const LIM=()=>Object.assign({},DEF,(typeof S!=='undefined'&&S.cfg&&S.cfg.nd)||{});
+ const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+ const SL={ok:'OK',warn:'Atenção',bad:'Crítico',nd:'Não medido'},RK={nd:-1,ok:0,warn:1,bad:2};
+ const worst=(a,b)=>RK[b]>RK[a]?b:a;
+ const S3=(k,l,o)=>({k,l,t:'sel',o});
+ const STEPS=[
+  {id:'fibra',nome:'Fibra e infraestrutura',c:[
+   {k:'cto',l:'CTO / caixa de atendimento (identificação)',t:'txt'},
+   S3('drop','Cabo drop (aspecto)',[['Íntegro',0],['Curvatura ou pressão excessiva',1,'Drop com curvatura/pressão: reacomodar o cabo respeitando o raio mínimo de curvatura e medir de novo.'],['Danificado ou rompido',2,'Drop danificado/rompido: substituir o trecho, refazer a emenda/conectorização e medir de novo.']]),
+   S3('emenda','Caixas e emendas',[['Normais',0],['Mal fechada ou suja',1,'Caixa/emenda mal fechada: limpar, vedar e conferir entrada de umidade.'],['Com água ou dano',2,'Caixa/emenda com água ou dano: trocar a emenda/caixa e testar a atenuação.']]),
+   {k:'obs',l:'Observação',t:'txt'}]},
+  {id:'ont',nome:'ONT / ONU',c:[
+   S3('pwr','LED Power',[['Aceso',0],['Apagado',2,'ONT sem energia: verificar fonte, tomada e cabo de alimentação (veja o item Alimentação).']]),
+   S3('pon','LED PON',[['Aceso fixo',0],['Piscando',1,'PON piscando: a ONT ainda não sincronizou com a OLT. Verificar potência óptica, conector e cadastro/serial na OLT.'],['Apagado',2,'PON apagado: sem link óptico com a OLT. Verificar conector, drop e potência.']]),
+   S3('los','LED LOS / alarme',[['Apagado',0],['Piscando',1,'LOS piscando: sinal óptico instável. Limpar conectores e checar curvatura do drop.'],['Vermelho aceso',2,'LOS aceso: perda de sinal óptico. Limpar conectores, checar rompimento do drop e a potência na CTO.']]),
+   S3('lan','LED LAN (porta em uso)',[['Aceso ou piscando',0],['Apagado',1,'LAN apagada: verificar cabo e porta; testar outra porta ou outro cabo.']]),
+   S3('wifi','LED Wi-Fi',[['Aceso ou piscando',0],['Apagado',1,'Wi-Fi da ONT desligado: conferir a configuração do equipamento.']]),
+   {k:'modelo',l:'Modelo da ONT/ONU',t:'txt'},{k:'serie',l:'Número de série',t:'txt'}]},
+  {id:'rede',nome:'Roteadores e rede',c:[
+   S3('w24','Wi-Fi 2,4 GHz',[['Funcionando',0],['Instável',1,'Wi-Fi 2,4 GHz instável: trocar o canal, afastar de interferências e conferir o posicionamento do roteador.'],['Sem sinal',2,'Wi-Fi 2,4 GHz sem sinal: verificar se está ligado/configurado e reiniciar o roteador.']]),
+   S3('w5','Wi-Fi 5 GHz',[['Funcionando',0],['Instável',1,'Wi-Fi 5 GHz instável: o alcance é menor; aproximar o roteador ou usar a faixa de 2,4 GHz.'],['Sem sinal',2,'Wi-Fi 5 GHz sem sinal: verificar se está ligado/configurado e reiniciar o roteador.'],['Roteador não tem 5 GHz',0]]),
+   S3('cabo','Cabos e portas',[['OK',0],['Mal encaixado',1,'Cabo de rede mal encaixado: reencaixar e conferir o conector.'],['Defeituoso',2,'Cabo ou porta defeituosa: trocar o cabo e testar outra porta.']]),
+   S3('dhcp','Recebimento de IP (DHCP)',[['Recebe IP',0],['Intermitente',1,'IP intermitente: reiniciar roteador e ONT e verificar conflito de IP.'],['Não recebe IP',2,'Cliente sem IP: conferir o modo de operação (roteador/bridge) e a configuração de DHCP.']]),
+   {k:'canal',l:'Canal Wi-Fi / observação',t:'txt'}]},
+  {id:'sinal',nome:'Sinal óptico',c:[
+   {k:'rx',l:'Potência recebida na ONT (Rx, dBm)',t:'num',ph:'Ex.: -21,5'},
+   {k:'obs',l:'Observação (ponto de medição, equipamento usado)',t:'txt'}]},
+  {id:'lat',nome:'Conectividade',c:[
+   {k:'plano',l:'Plano contratado (Mbps)',t:'num',ph:'Ex.: 300'},
+   {k:'speed',l:'Velocidade medida em teste de velocidade (Mbps)',t:'num',ph:'Ex.: 280'},
+   S3('nav','Navegação no local',[['Normal',0],['Lenta ou oscilando',1,'Navegação lenta/oscilando: checar sinal óptico, Wi-Fi (canal/distância) e dispositivos consumindo banda.'],['Sem acesso à internet',2,'Sem acesso à internet: verificar PON/LOS na ONT, autenticação (PPPoE/DHCP) e a configuração do roteador.']])]},
+  {id:'energia',nome:'Alimentação',c:[
+   S3('fonte','Fonte de energia da ONT/roteador',[['Normal',0],['Folgada ou oxidada',1,'Fonte com mau contato/oxidação: trocar a fonte e conferir o conector.'],['Danificada',2,'Fonte danificada: trocar a fonte por uma compatível.']]),
+   S3('tomada','Tomada / nobreak',[['Estável',0],['Oscilando',1,'Energia oscilando: usar filtro de linha/nobreak e conferir o aterramento.'],['Sem energia',2,'Sem energia no ponto: testar outra tomada e verificar o disjuntor.']]),
+   {k:'volt',l:'Tensão da fonte (V) — fonte de 12 V',t:'num',ph:'Ex.: 12,1'}]}];
+ const find=id=>STEPS.find(s=>s.id===id);
+ /* ---- avaliação (regras fixas) ---- */
+ function evalStep(s,it,rede,L){it=it||{};let st='nd';const ac=[],ln=[],up=(sev,a)=>{st=worst(st,sev);if(a&&sev!=='ok'&&!ac.includes(a))ac.push(a)};
+  for(const f of s.c){const v=it[f.k];if(v===undefined||v==='')continue;
+   if(f.t==='sel'){const o=f.o.find(x=>x[0]===v);if(!o)continue;ln.push(f.l+': '+v);up(['ok','warn','bad'][o[1]],o[2])}
+   else if(f.t==='txt'){ln.push(f.l.replace(/ \(.*\)$/,'')+': '+v)}
+   else if(f.t==='num'&&f.k!=='plano'&&f.k!=='speed'){const n=num(v);if(n===null||n<-60||n>400){ln.push(f.l+': valor inválido');continue}ln.push(f.l+': '+String(n).replace('.',',')+(f.k==='rx'?' dBm':f.k==='volt'?' V':''));
+    if(f.k==='rx'){if(n>L.rxOkMax)up('bad','Sinal óptico alto demais (saturação): usar atenuador óptico e checar splitter/conectores.');
+     else if(n>=L.rxOkMin)up('ok');else if(n>=L.rxCrit)up('warn','Sinal óptico no limite: limpar os conectores, conferir curvaturas e acompanhar.');
+     else up('bad','Sinal óptico abaixo do mínimo: limpar os conectores, checar curvatura/emendas do drop e a atenuação até a CTO.')}
+    if(f.k==='volt'){if(n>=L.vOkMin&&n<=L.vOkMax)up('ok');else if(n>=L.vWarnMin&&n<=L.vWarnMax)up('warn','Tensão da fonte fora do ideal: trocar a fonte por uma compatível.');else up('bad','Tensão da fonte muito fora do ideal: trocar a fonte e conferir a tomada.')}}}
+  if(s.id==='lat'){const p=num(it.plano),sp=num(it.speed);if(p!==null&&sp!==null&&p>0){const r=sp/p;ln.push('Velocidade: '+String(sp).replace('.',',')+' de '+String(p).replace('.',',')+' Mbps ('+Math.round(r*100)+'%)');
+    up(r>=.8?'ok':r>=.5?'warn':'bad',r>=.8?null:'Velocidade abaixo do plano: repetir o teste por cabo, checar sinal óptico e Wi-Fi (canal/distância) antes de concluir.')}
+   if(rede){if(rede.online===false){ln.push('Celular sem internet na medição');up('bad','Celular sem internet: conectar ao Wi-Fi do cliente e medir de novo; se continuar, checar ONT (PON/LOS) e configuração do roteador.')}
+    else{if(rede.perda!=null){ln.push('Perda de pacotes: '+rede.perda+'%');up(rede.perda>=20?'bad':rede.perda>0?'warn':'ok',rede.perda>0?'Perda de pacotes na medição: repetir; checar sinal óptico, cabo e Wi-Fi.':null)}
+     if(rede.med!=null){ln.push('Latência: '+rede.med+' ms');up(rede.med>L.latBad?'bad':rede.med>L.latWarn?'warn':'ok',rede.med>L.latWarn?'Latência alta: checar Wi-Fi (distância/canal), sinal óptico e dispositivos consumindo banda.':null)}}}}
+  return{st,ac,ln}}
+ function evalAll(stt){const L=LIM(),passos={};let geral='nd',ac=[];for(const s of STEPS){const r=evalStep(s,stt.itens[s.id],stt.rede,L);passos[s.id]=r;geral=worst(geral,r.st);r.ac.forEach(a=>ac.push([s.nome,a]))}return{geral,passos,ac}}
+ const ptn=n=>String(n).replace('.',',');
+ function redeTxt(r){if(!r)return '';if(r.online===false)return 'Sem internet no celular (medição em '+fdh(r.ts)+')';
+  const p=[];if(r.tipo||r.efetivo)p.push('Conexão do celular: '+[({wifi:'Wi-Fi',cellular:'Rede móvel',ethernet:'Cabo',bluetooth:'Bluetooth',other:'Outra',none:'Nenhuma',unknown:'Não informada'})[r.tipo]||r.tipo,r.efetivo&&r.efetivo.toUpperCase()].filter(Boolean).join(' · '));
+  p.push('Latência até o servidor do app: '+(r.med!=null?r.med+' ms (mín '+r.min+', máx '+r.max+', oscilação '+r.jit+' ms)':'sem resposta'));p.push('Perda: '+r.perda+'% de '+r.n+' amostras');
+  if(r.dl!=null)p.push('Download estimado: '+ptn(r.dl)+' Mbps (estimativa)');return p.join(' | ')+' | '+fdh(r.ts)}
+ /* ---- medição real da conexão do celular ---- */
+ async function probe(u,opt,ms){const c=new AbortController(),t0=performance.now(),to=setTimeout(()=>c.abort(),ms||5000);try{const r=await fetch(u,Object.assign({cache:'no-store',signal:c.signal},opt||{}));let bytes=0;if(!(opt&&opt.mode==='no-cors')){bytes=(await r.arrayBuffer()).byteLength}clearTimeout(to);return{ok:true,ms:performance.now()-t0,bytes,url:r.url}}catch(e){clearTimeout(to);return{ok:false}}}
+ async function medir(prog){const cn=navigator.connection||navigator.mozConnection||navigator.webkitConnection||null,web=/^https?:$/.test(location.protocol),N=6,r={ts:iso(),online:navigator.onLine!==false,alvo:web?'origem':'externo',n:N,tipo:cn?cn.type||null:null,efetivo:cn?cn.effectiveType||null:null,downlink:cn&&cn.downlink!=null?cn.downlink:null,rtt:cn&&cn.rtt!=null?cn.rtt:null,saveData:cn?!!cn.saveData:null,med:null,min:null,max:null,jit:null,perda:100,dl:null};
+  if(!r.online){r.perda=100;return r}
+  const oks=[];let fails=0;
+  for(let i=0;i<N;i++){prog&&prog(i+1,N);const u=web?new URL('nd-sonda-'+Date.now().toString(36)+i+'.txt',location.href.split('#')[0].split('?')[0]).href:'https://www.gstatic.com/generate_204?nd='+Date.now()+i;
+   const p=await probe(u,web?null:{mode:'no-cors'},5000);if(p.ok){if(i>0)oks.push(p.ms)}else fails++;if(i===0&&p.ok)r.primeira=Math.round(p.ms)}
+  if(!r.online||navigator.onLine===false){r.online=navigator.onLine!==false}
+  r.perda=Math.round(fails/N*100);
+  if(oks.length){const s=[...oks].sort((a,b)=>a-b),m=s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2;r.med=Math.round(m);r.min=Math.round(s[0]);r.max=Math.round(s[s.length-1]);let d=0;for(let i=1;i<oks.length;i++)d+=Math.abs(oks[i]-oks[i-1]);r.jit=Math.round(oks.length>1?d/(oks.length-1):0)}
+  else if(r.perda>=100){r.online=false}
+  if(web&&oks.length){const u=location.href.split('#')[0].split('?')[0]+'?nd=dl'+Date.now().toString(36),p=await probe(u,null,15000);if(p.ok){await new Promise(z=>setTimeout(z,60));const e=(performance.getEntriesByName(p.url)||[]).pop();let size=p.bytes,dur=p.ms;if(e){if(e.transferSize>0)size=e.transferSize;else if(e.encodedBodySize>0)size=e.encodedBodySize;if(e.responseEnd>e.responseStart)dur=e.responseEnd-e.responseStart}
+    if(size>=100000&&dur>=20)r.dl=Math.round(size*8/(dur/1000)/1e6*10)/10}}
+  return r}
+ /* ---- estado e interface ---- */
+ let st=null,openId=null,busy=false;
+ const fresh=()=>({v:1,ts:iso(),rede:null,itens:{}});
+ const target=id=>id?((S.draft&&S.draft.id===id)?S.draft:S.aud.find(a=>a.id===id)):null;
+ const IC=id=>{const k=typeof CK!=='undefined'?CK.IC:null;return k&&k[id]?`<svg viewBox="0 0 48 48" class="ic ic-${id}">${k[id]}</svg>`:''};
+ const fieldH=(s,f)=>{const v=(st.itens[s.id]||{})[f.k]??'',id=`nd-${s.id}-${f.k}`;
+  if(f.t==='sel')return`<label>${esc(f.l)}<select id="${id}" onchange="ND.set('${s.id}','${f.k}',this.value)"><option value="">Não verificado</option>${f.o.map(o=>`<option ${o[0]===v?'selected':''}>${esc(o[0])}</option>`).join('')}</select></label>`;
+  return`<label>${esc(f.l)}<input id="${id}" value="${esc(v)}" ${f.t==='num'?'inputmode="decimal"':''} ${f.ph?`placeholder="${esc(f.ph)}"`:''} oninput="ND.set('${s.id}','${f.k}',this.value)"></label>`};
+ const redeH=()=>{const r=st.rede;if(!r)return'<p class="mut">Toque em <b>Identificar rede</b> com o celular conectado ao Wi-Fi do cliente.</p>';
+  const cel=r.tipo==='cellular';
+  if(r.online===false)return`<div class="gst gbad">Sem internet neste celular. Conecte ao Wi-Fi do cliente e tente de novo. <small>(${fdh(r.ts)})</small></div>`;
+  const tp=({wifi:'Wi-Fi',cellular:'Rede móvel (4G/5G)',ethernet:'Cabo',bluetooth:'Bluetooth',other:'Outra',none:'Nenhuma',unknown:'Não informada'})[r.tipo]||(r.tipo||'Não informado pelo navegador');
+  return`<div class="ndr"><div><small>Conexão do celular</small><b>${esc(tp)}${r.efetivo?' · '+esc(r.efetivo.toUpperCase()):''}</b></div><div><small>Latência (mediana)</small><b class="mono">${r.med!=null?r.med+' ms':'—'}</b></div><div><small>Oscilação</small><b class="mono">${r.jit!=null?r.jit+' ms':'—'}</b></div><div><small>Perda</small><b class="mono">${r.perda}%</b></div><div><small>Download (estimativa)</small><b class="mono">${r.dl!=null?ptn(r.dl)+' Mbps':'—'}</b></div></div>
+  ${cel?'<div class="gst gw">O celular está na rede móvel: esta medição NÃO representa a rede do cliente. Conecte ao Wi-Fi do cliente e meça de novo.</div>':''}
+  <p class="mut note">Medido a partir deste celular até ${r.alvo==='origem'?'o servidor do aplicativo':'um servidor público'} em ${fdh(r.ts)}. O navegador não permite ler a ONU, o IP do roteador nem listar redes Wi-Fi; a velocidade é só uma estimativa (arquivo pequeno).${r.tipo?'':' Este navegador não informa o tipo de conexão.'}</p>`};
+ function sumH(){const e=evalAll(st);return`<div class="gst ${e.geral==='ok'?'gok':e.geral==='warn'?'gw':e.geral==='bad'?'gbad':''}"><b>Resultado geral: ${SL[e.geral]}</b>${e.geral==='nd'?'<br><small>Preencha ao menos um item para ver o resultado.</small>':''}</div>
+  ${e.ac.length?`<h4>Causa provável e ação <small class="mut">(sugestões; confirme no local)</small></h4><ul class="ndac">${e.ac.map(a=>`<li><b>${esc(a[0])}:</b> ${esc(a[1])}</li>`).join('')}</ul>`:(e.geral==='ok'?'<p class="mut">Nenhuma anomalia nas leituras informadas.</p>':'')}`}
+ function refresh(){const e=evalAll(st);for(const s of STEPS){const b=document.getElementById('nds-'+s.id);if(b){const r=e.passos[s.id];b.className='stat '+(r.st==='nd'?'':r.st);b.textContent=SL[r.st]}}const m=document.getElementById('ndSum');if(m)m.innerHTML=sumH();const rd=document.getElementById('ndRede');if(rd)rd.innerHTML=redeH()}
+ function opts(){const L=(typeof visible==='function'?visible():S.aud).filter(a=>a.status!=='Cancelado').sort((x,y)=>String(y.data+y.hora).localeCompare(String(x.data+x.hora))).slice(0,80);
+  return`<option value="">Sem vínculo (somente consulta, não salva)</option>`+L.map(a=>`<option value="${a.id}" ${a.id===openId?'selected':''}>${osCode(a)} · ${esc(a.cliente.nome||'sem nome')} · ${fdata(a.data)}${a.diag?' · com diagnóstico':''}</option>`).join('')}
+ function render(){const L=LIM();modal(`<div class="ndm"><div class="gmh"><h3>📡 Diagnóstico de rede do cliente</h3><button class="btn" onclick="ND.close()">Fechar</button></div>
+  <p class="mut note">Dados reais: a medição é feita neste celular e as leituras são digitadas por você. Nenhum valor é inventado ou simulado.</p>
+  <label>Atendimento (O.S.)<select id="ndAud" onchange="ND.link(this.value)">${opts()}</select></label>
+  <button class="btn pri big" id="ndId" onclick="ND.medir()">📡 Identificar rede</button><div id="ndRede"></div>
+  <h4>Checklist de diagnóstico</h4><div class="nds-l">${STEPS.map(s=>`<div class="nds" id="nd-${s.id}"><button class="ndsh" onclick="ND.tog('${s.id}')" aria-expanded="false">${IC(s.id)}<b>${esc(s.nome)}</b><span id="nds-${s.id}" class="stat">Não medido</span></button><div class="ndb hide" id="ndb-${s.id}">${s.c.map(f=>fieldH(s,f)).join('')}${s.id==='sinal'?`<p class="mut note">Faixas usadas: OK de ${ptn(L.rxOkMin)} a ${ptn(L.rxOkMax)} dBm; atenção de ${ptn(L.rxCrit)} a ${ptn(L.rxOkMin)}; crítico abaixo de ${ptn(L.rxCrit)} ou acima de ${ptn(L.rxOkMax)} dBm.</p>`:''}${s.id==='lat'?`<p class="mut note">A medição do botão Identificar rede entra automaticamente neste item (latência e perda).</p>`:''}</div></div>`).join('')}</div>
+  <div id="ndSum"></div>
+  <div class="ndbt"><button class="btn pri" onclick="ND.save()">💾 Salvar no atendimento</button><button class="btn" onclick="ND.copy()">📋 Copiar texto</button><button class="btn" onclick="ND.wapp()">💬 Enviar por WhatsApp</button><button class="btn" onclick="ND.clear()">Limpar</button>${typeof can!=='undefined'&&can.admin()?'<button class="btn" onclick="ND.lim()">⚙ Limites</button>':''}</div></div>`,'ndbox');
+  refresh()}
+ async function save(){if(!openId)return toast('Escolha o atendimento (O.S.) para salvar.');const a=target(openId);if(!a)return toast('Atendimento não encontrado.');if(!can.edit(a))return toast('Você não tem permissão para alterar este atendimento.');
+  const e=evalAll(st),snap={v:1,ts:iso(),rede:st.rede,itens:JSON.parse(JSON.stringify(st.itens)),res:{geral:e.geral,passos:Object.fromEntries(STEPS.map(s=>[s.id,{st:e.passos[s.id].st,ln:e.passos[s.id].ln,ac:e.passos[s.id].ac}])),ac:e.ac}};
+  if(e.geral==='nd'&&!st.rede)return toast('Nada para salvar: preencha algum item ou meça a rede.');
+  a.diag=snap;a.atualizado=iso();
+  if(S.draft&&S.draft.id===a.id){S.dirty=S.touched=true;if(S.draft.rascunho)queueSave();const i=S.aud.findIndex(x=>x.id===a.id);if(i>=0&&S.aud[i]!==a){S.aud[i].diag=snap}}
+  else await persistAud(a);
+  await logA('DIAGNOSTICO_REDE','auditoria',a.id,{geral:e.geral});toast('Diagnóstico salvo no atendimento '+osCode(a)+'.');
+  if(S.view==='edit'&&S.draft&&S.draft.id===a.id&&S.tab==='inf')renderEditor();const o=document.getElementById('ndAud');if(o)o.innerHTML=opts()}
+ function txt(a,sep){const d=a&&a.diag;if(!d||!d.res)return'';sep=sep||'\n';const L=[`Resultado geral: ${SL[d.res.geral]} (${fdh(d.ts)})`];
+  if(d.rede)L.push(redeTxt(d.rede));for(const s of STEPS){const p=d.res.passos[s.id];if(p&&p.st!=='nd')L.push(`${s.nome}: ${SL[p.st]}${p.ln.length?' - '+p.ln.join('; '):''}`)}
+  if(d.res.ac&&d.res.ac.length){L.push('Causa provável e ação sugerida:');d.res.ac.forEach(x=>L.push('- '+x[0]+': '+x[1]))}return L.join(sep)}
+ const curTxt=()=>{const e=evalAll(st);return txt({diag:{ts:st.ts,rede:st.rede,res:{geral:e.geral,passos:Object.fromEntries(STEPS.map(s=>[s.id,{st:e.passos[s.id].st,ln:e.passos[s.id].ln,ac:e.passos[s.id].ac}])),ac:e.ac}}})};
+ return{STEPS,LIM,DEF,evalStep,evalAll,medir,txt,redeTxt,
+  open(id){if(!(S.user))return;if(id!==undefined){openId=id||null;const a=target(openId);st=a&&a.diag?{v:1,ts:a.diag.ts,rede:a.diag.rede,itens:JSON.parse(JSON.stringify(a.diag.itens||{}))}:fresh()}else if(!st)st=fresh();render()},
+  close(){closeModal()},
+  link(v){openId=v||null;const a=target(openId);if(!a||!a.diag)return;const vazio=!st.rede&&!Object.values(st.itens).some(o=>Object.values(o).some(x=>x!==''&&x!=null));
+   if(vazio){st={v:1,ts:a.diag.ts,rede:a.diag.rede,itens:JSON.parse(JSON.stringify(a.diag.itens||{}))};render();toast('Diagnóstico salvo deste atendimento carregado.')}else toast('Este atendimento já tem diagnóstico salvo; ao salvar, ele será substituído pelo atual.')},
+  tog(id){const b=document.getElementById('ndb-'+id);if(!b)return;const on=b.classList.toggle('hide');const h=b.previousElementSibling;if(h)h.setAttribute('aria-expanded',String(!on))},
+  set(id,k,v){st.itens[id]=st.itens[id]||{};st.itens[id][k]=v;st.ts=iso();refresh()},
+  async medir(){if(busy)return;busy=true;const b=document.getElementById('ndId');if(b)b.disabled=true;try{st.rede=await medir((i,n)=>{const x=document.getElementById('ndId');if(x)x.textContent='Medindo… '+i+'/'+n})}catch(e){st.rede={ts:iso(),online:navigator.onLine!==false,n:0,perda:100,med:null,erro:String(e&&e.message||e)}}
+   st.ts=iso();busy=false;const x=document.getElementById('ndId');if(x){x.disabled=false;x.textContent='📡 Identificar rede (medir de novo)'}refresh()},
+  save,
+  async copy(){const t=curTxt()||'Diagnóstico sem dados.';try{await navigator.clipboard.writeText(t);toast('Texto copiado.')}catch(e){toast('Não foi possível copiar neste navegador.')}},
+  wapp(){const t=curTxt();if(!t)return toast('Nada para enviar.');const n=(S.cfg.wapp||'').replace(/\D/g,''),a=target(openId);window.open('https://wa.me/'+n+'?text='+encodeURIComponent('*C.O.T.E.C · Diagnóstico de rede*'+(a?'\n*O.S:* '+osCode(a):'')+'\n'+t),'_blank','noopener')},
+  async clear(){if(!(await ask('Apagar as leituras e a medição desta tela? (O que já foi salvo no atendimento não muda.)','Apagar',true)))return;st=fresh();render()},
+  lim(){const L=LIM();modal(`<div class="ndm"><div class="gmh"><h3>⚙ Limites do diagnóstico</h3><button class="btn" onclick="ND.open()">Voltar</button></div><p class="mut note">Valores iniciais de referência para GPON (confirme com a engenharia da empresa). Mudar aqui altera só os próximos diagnósticos.</p>${Object.keys(DEF).map(k=>`<label>${LABL[k]}<input id="nl-${k}" inputmode="decimal" value="${String(L[k]).replace('.',',')}"></label>`).join('')}<div class="ndbt"><button class="btn pri" onclick="ND.limSave()">Salvar limites</button><button class="btn" onclick="ND.limReset()">Voltar ao padrão</button></div></div>`,'ndbox')},
+  async limSave(){if(!can.admin())return;const o={};for(const k of Object.keys(DEF)){const n=num(document.getElementById('nl-'+k).value);if(n===null)return toast('Valor inválido em: '+LABL[k]);o[k]=n}
+   if(!(o.rxCrit<o.rxOkMin&&o.rxOkMin<o.rxOkMax))return toast('Confira o Rx: crítico < OK inferior < OK superior.');if(!(o.latWarn<o.latBad))return toast('Confira a latência: atenção < crítico.');if(!(o.vWarnMin<=o.vOkMin&&o.vOkMin<=o.vOkMax&&o.vOkMax<=o.vWarnMax))return toast('Confira a tensão: atenção ⊇ faixa OK.');
+   S.cfg.nd=o;await saveCfg();toast('Limites salvos.');ND.open()},
+  async limReset(){if(!can.admin())return;delete S.cfg.nd;await saveCfg();toast('Limites padrão restaurados.');ND.lim()},
+  sec(a){const d=a.diag;return`<div class="sec"><h3>Diagnóstico de rede ${d?`<span class="stat ${d.res.geral==='nd'?'':d.res.geral}">${SL[d.res.geral]}</span>`:''}</h3>${d?`<p class="kv" style="white-space:pre-line">${esc(txt(a))}</p>`:'<p class="mut">Nenhum diagnóstico de rede registrado neste atendimento.</p>'}<button class="btn pri big" onclick="ND.open('${a.id}')">📡 ${d?'Abrir / refazer diagnóstico de rede':'Identificar rede e diagnosticar'}</button></div>`}}})();
 
 /* =====================================================================
    SAT — mapa de satélite deslizante (renderizador próprio, sem bibliotecas)
@@ -1009,7 +1166,7 @@ const CK=(()=>{
   ${pn('pMap','map','Mapa do Vale do Jiquiriçá',tag('real'),`<div class="mapw"><div class="mtool"><div class="seg sm"><button data-k="3d" onclick="CK.view('3d')">3D</button><button data-k="2d" onclick="CK.view('2d')">2D</button></div><div class="seg sm"><button data-k="city" onclick="CK.kind('city')">Cidade</button><button data-k="vale" onclick="CK.kind('vale')">Vale</button></div><div class="seg sm seg2" role="group" aria-label="Tipo de mapa"><button data-s="sat" onclick="CK.mapsrc('sat')">Satélite</button><button data-s="esq" onclick="CK.mapsrc('esq')">Esquemático</button></div><span class="sp"></span><label class="tilt" data-tip="Inclinação da câmera">⟂<input type="range" id="mTilt" min="30" max="83" value="54" oninput="CK.tilt(this.value)" aria-label="Inclinação"></label><button class="zb" onclick="CK.zoom(.8)" aria-label="Aproximar" data-tip="Aproximar">＋</button><button class="zb" onclick="CK.zoom(1.25)" aria-label="Afastar" data-tip="Afastar">－</button></div>
    <div class="mstage"><canvas id="mapCv" aria-label="Mapa operacional 3D"></canvas><div id="mapLab" class="mlabs"></div><button id="compass" class="compass" onclick="CK.north()" data-tip="Bússola: toque para apontar o norte" aria-label="Bússola"><span>N</span></button><div class="ill" id="mapIll"></div><div id="valeBox" class="valebox"></div></div>
    <div class="hud"><div><small>Velocidade ${tag('demo')}</small><b id="tSp" class="mono">—</b></div><div><small>Distância ao próximo ${tag('demo')}</small><b id="tDi" class="mono">—</b></div><div><small>Chegada estimada ${tag('demo')}</small><b id="tEt" class="mono">—</b></div><div><small>Status da rota ${tag('demo')}</small><b id="tRo">—</b></div><div><small>Realizados ${tag('real')}</small><b id="tDn" class="mono ok">0</b></div><div><small>Pendentes ${tag('real')}</small><b id="tPe" class="mono warn">0</b></div></div></div>`)}
-  ${pn('pHealth','health','Saúde operacional',tag('demo'),`<div class="hring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="hRing" pathLength="100" stroke-dasharray="0 100"/></svg><div><b id="hScore" class="mono">--</b><small>pontuação visual</small></div></div>
+  ${pn('pHealth','health','Saúde operacional',tag('demo'),`<button class="btn pri big ndbtn" id="ndOpen" onclick="ND.open()" data-tip="Mede a conexão do celular e abre o diagnóstico do cliente (dados reais)">📡 Identificar rede ${tag('real')}</button><div class="hring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="hRing" pathLength="100" stroke-dasharray="0 100"/></svg><div><b id="hScore" class="mono">--</b><small>pontuação visual</small></div></div>
    <div class="hgrid">${H.map(c=>`<button class="hc" data-id="${c.id}" onclick="CK.open('${c.id}')" data-tip="Abrir painel de detalhes"><i class="atn">!</i><svg viewBox="0 0 48 48" class="ic ic-${c.id}">${IC[c.id]}</svg><b>${SHORT[c.id]}</b><span class="stat ok">Normal</span><canvas class="spk" width="110" height="22"></canvas></button>`).join('')}</div>`)}
   ${pn('pAmb','amb','Condições ambientais e conforto',tag('demo'),`<div class="chips6 k4"><div><small>Conforto térmico</small><b id="cC">—</b></div><div><small>Qualidade do ar</small><b id="cQ">—</b></div><div><small>Umidade</small><b id="cU" class="mono">—</b></div><div><small>Clima</small><b id="cW">⛅ Parcialmente nublado</b></div></div>`)}
   ${pn('pProd','prod','Produtividade e desempenho','',`<div class="ptabs"><button data-d="7" onclick="CK.days(7)">7 dias</button><button data-d="30" onclick="CK.days(30)">30 dias</button></div><div class="pk" id="pK"></div><div class="pch"><div><small>Concluídas × pendentes ${tag('real')}</small><canvas id="chD" height="120"></canvas></div><div><small>Concluídas por dia ${tag('real')}</small><canvas id="chB" height="120"></canvas></div><div><small>Atividade (atendimentos/dia) ${tag('real')}</small><canvas id="chL" height="120"></canvas></div></div><div class="hist" id="pH"></div>`)}
@@ -1128,6 +1285,7 @@ const CK=(()=>{
   tilt(v){st.map&&st.map.tilt(v*Math.PI/180)},zoom(f){if(st.mapSrc==='sat'){SAT.zoom(f<1?1:-1);return}st.vz=Math.min(3,Math.max(1,st.vz/f));const s=document.querySelector('#valeBox svg');if(s)s.style.transform='scale('+st.vz+')'},north(){st.map&&st.map.north()},
   open:openDrawer,close(){st.sel=null;const d=$e('drawer');d.classList.remove('on');d.setAttribute('aria-hidden','true')},diag,simOS,days(n){st.days=n;drawProd()},
   cm(d){const m=st.cal;st.cal=new Date(m.getFullYear(),m.getMonth()+d,1);drawCal()},day(k){S.f.de=S.f.ate=k;A.go('list')}};
+ api.IC=IC;api.SHORT=SHORT;
  return api})();
 
 const A={

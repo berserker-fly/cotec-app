@@ -25,5 +25,5 @@ DEPOIS DE INSTALADO
 - Permita a localização (GPS) quando o aparelho pedir.
 - Os dados ficam NO APARELHO (criptografados). Faça backup periodicamente (Admin > Backup), principalmente no iPhone,
   pois o iOS pode apagar dados de apps que ficam muito tempo sem uso. Desinstalar o app ou limpar dados do navegador apaga os dados locais.
-- Para atualizar: publique o novo index.html e aumente a versão em sw.js (const V='cotec-v2' -> 'cotec-v3').
+- Para atualizar: publique o novo index.html e aumente a versão em sw.js (const V='cotec-v3' -> 'cotec-v4').
 - O mapa de satélite precisa de internet; sem ela o app usa o mapa esquemático.
