@@ -203,6 +203,44 @@ th{background:#0d1526}:root[data-theme=light] th{background:var(--card)}
 .audm textarea{width:100%}.audm .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.audm .row .btn{flex:1 1 120px}
 .audl h4{margin:14px 0 6px}.audi{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.audbt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.audbt .btn{min-height:44px;flex:1 1 90px}
 .audp{margin-top:6px}
+
+/* ===== TEMA CLARO LEGÍVEL (celular): contraste >= 4,5:1; só vale no modo claro ===== */
+:root[data-theme=light]{--pri:#0b3d91;--pri2:#1858b8;--bg:#e9eef6;--card:#fff;--tx:#0f1b33;--mut:#44536f;--line:#b8c4d8;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+:root[data-theme=light] .seg button:not(.on),:root[data-theme=light] .next,:root[data-theme=light] .hc,:root[data-theme=light] .dind>div,:root[data-theme=light] .chips6>div,:root[data-theme=light] .ptabs button:not(.on),:root[data-theme=light] .pk .k,:root[data-theme=light] .al,:root[data-theme=light] .qg>div,:root[data-theme=light] .hud>div{background:#f1f5fb;color:var(--tx);border-color:var(--line)}
+:root[data-theme=light] .drawer{background:#fff;color:var(--tx);box-shadow:-8px 0 30px rgba(15,27,51,.18)}
+:root[data-theme=light] .hc b,:root[data-theme=light] .hc span:not(.stat):not(.atn){color:var(--tx)}
+:root[data-theme=light] .hc[data-st=warn] .ic{color:#b45309}:root[data-theme=light] .hc[data-st=bad] .ic{color:#b91c1c}
+:root[data-theme=light] .ic{color:#1858b8}
+:root[data-theme=light] .tg.demo{background:#fef3c7;color:#92400e;border-color:#d97706}
+:root[data-theme=light] .tg.real{color:#14532d;background:#dcfce7;border-color:#16a34a}
+:root[data-theme=light] .osh h2{color:var(--tx);text-shadow:none}
+:root[data-theme=light] .osst li.now{color:var(--tx);font-weight:700}
+:root[data-theme=light] .chips6 b.warm,:root[data-theme=light] .chips6 b.hot{color:#c2410c}
+:root[data-theme=light] .pn,:root[data-theme=light] .card,:root[data-theme=light] .panel{box-shadow:0 1px 4px rgba(15,27,51,.14)}
+:root[data-theme=light] [data-tip]:hover::after,:root[data-theme=light] [data-tip]:focus-visible::after{background:#0f1b33;color:#fff}
+:root[data-theme=light] .mapnote{background:#fef3c7;color:#7c2d12;border-bottom-color:#d97706}
+:root[data-theme=light] .gst.gok,:root[data-theme=light] .stat.ok{color:#15803d}:root[data-theme=light] .stat.warn{color:#b45309}:root[data-theme=light] .stat.bad{color:#b91c1c}
+:root[data-theme=light] .mut,:root[data-theme=light] small{color:var(--mut)}
+/* correção: no claro, regras genéricas do tema deixavam botão principal e itens selecionados brancos com letra branca */
+:root[data-theme=light] .btn.pri{background:linear-gradient(135deg,#1858b8,#0b3d91);border-color:#0b3d91;color:#fff;box-shadow:0 2px 8px rgba(11,61,145,.35)}
+:root[data-theme=light] .btn.danger{background:#b91c1c;border-color:#b91c1c;color:#fff}
+:root[data-theme=light] .btn:not(.pri):not(.danger){color:var(--tx);border-color:var(--line)}
+:root[data-theme=light] .tabs button.on,:root[data-theme=light] .nb.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+:root[data-theme=light] .tabs button.on.bad{background:var(--bad);color:#fff}
+:root[data-theme=light] .opt.on{border-color:var(--c);background:var(--c);color:#fff}
+:root[data-theme=light] .tabs button:not(.on){color:var(--mut)}
+:root[data-theme=light] .top small,:root[data-theme=light] .brand small,:root[data-theme=light] .top .mut{color:#e6efff}
+:root[data-theme=light] .top .badge,:root[data-theme=light] .top .pill{color:#fff}
+:root[data-theme=light] .badge[style*="#d97706"]{background:#b45309}
+:root[data-theme=light] .badge[style*="#16a34a"]{background:#15803d}
+:root[data-theme=light] .tag[style*="#16a34a"]{color:#15803d;border-color:#15803d}
+:root[data-theme=light] .tag[style*="#d97706"]{color:#b45309;border-color:#b45309}
+:root[data-theme=light] .atn{color:#fff}
+.satn{position:absolute;left:6px;top:6px;z-index:3;font:11px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:6px;pointer-events:none;max-width:85%}.satn:empty{display:none}
+.btn.voltar{margin:0 0 8px;min-height:44px}
+.ndnav{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.ndnav .btn{flex:1;min-width:140px}
+.nds-l.one .nds:not(.cur){display:none}
+.vidv{width:100%;max-height:44vh;border-radius:12px;background:#000;object-fit:cover;margin:6px 0}.vidl .row{margin-top:8px}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="C.O.T.E.C"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body>
 <div id="auth" class="hide"></div>
 <div id="shell" class="hide"><header class="top"><div class="brand"><i></i><div><b>C.O.T.E.C</b><small>Controle técnico de auditoria de campo</small></div></div><span id="net" class="chip"></span><button class="ibtn w" onclick="A.theme()" aria-label="Alternar modo escuro">◐</button><button class="ibtn w" id="who" onclick="A.menu()"></button></header><main id="view"></main><nav id="nav"></nav></div>
@@ -352,11 +390,11 @@ const S={user:null,vault:null,users:[],cfg:null,aud:[],imp:[],view:'list',draft:
 /* ---------- UI básica ---------- */
 function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms)}
 function modal(h,cls=''){const m=$('#modal');m.innerHTML=`<div class="mbk" onclick="if(event.target===this&&!this.dataset.lock)closeModal()"><div class="mbox ${cls}">${h}</div></div>`;m.classList.add('on');return m}
-function closeModal(){typeof GM!=='undefined'&&GM.modalOff();typeof AUD!=='undefined'&&AUD.modalOff();const m=$('#modal');m.classList.remove('on');m.innerHTML=''}
+function closeModal(){typeof GM!=='undefined'&&GM.modalOff();typeof AUD!=='undefined'&&AUD.modalOff();typeof VID!=='undefined'&&VID.modalOff();const m=$('#modal');m.classList.remove('on');m.innerHTML=''}
 function ask(msg,ok='Confirmar',danger=false){return new Promise(res=>{modal(`<p>${msg}</p><div class="row"><button class="btn" id="aN">Cancelar</button><button class="btn ${danger?'danger':'pri'}" id="aY">${ok}</button></div>`);$('#aN').onclick=()=>{closeModal();res(false)};$('#aY').onclick=()=>{closeModal();res(true)}})}
 /* ---------- IndexedDB ---------- */
 const IDB={db:null,
- open(){return new Promise((res,rej)=>{const r=indexedDB.open('cristal_auditoria',2);r.onupgradeneeded=()=>{const d=r.result,ex=n=>d.objectStoreNames.contains(n);if(!ex('kv'))d.createObjectStore('kv');for(const s of['aud','foto','ass','imp','audio']){if(ex(s))continue;const o=d.createObjectStore(s,{keyPath:'id'});if(s==='foto'||s==='ass'||s==='audio')o.createIndex('aud','aud')}if(!ex('log'))d.createObjectStore('log',{keyPath:'n',autoIncrement:true})};r.onblocked=()=>{try{toast('Feche as outras janelas do app para atualizar o banco de dados.',6000)}catch(e){}};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+ open(){return new Promise((res,rej)=>{const r=indexedDB.open('cristal_auditoria',3);r.onupgradeneeded=()=>{const d=r.result,ex=n=>d.objectStoreNames.contains(n);if(!ex('kv'))d.createObjectStore('kv');for(const s of['aud','foto','ass','imp','audio','video']){if(ex(s))continue;const o=d.createObjectStore(s,{keyPath:'id'});if(s==='foto'||s==='ass'||s==='audio'||s==='video')o.createIndex('aud','aud')}if(!ex('log'))d.createObjectStore('log',{keyPath:'n',autoIncrement:true})};r.onblocked=()=>{try{toast('Feche as outras janelas do app para atualizar o banco de dados.',6000)}catch(e){}};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
  tx(s,m,fn){return new Promise((res,rej)=>{const t=this.db.transaction(s,m);const rq=fn(t.objectStore(s));t.oncomplete=()=>res(rq&&'result' in rq?rq.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
  get(s,k){return this.tx(s,'readonly',st=>st.get(k))},put(s,v,k){return this.tx(s,'readwrite',st=>k===undefined?st.put(v):st.put(v,k))},
  del(s,k){return this.tx(s,'readwrite',st=>st.delete(k))},all(s){return this.tx(s,'readonly',st=>st.getAll())},byAud(s,a){return this.tx(s,'readonly',st=>st.index('aud').getAll(a))},clear(s){return this.tx(s,'readwrite',st=>st.clear())}};
@@ -462,7 +500,7 @@ function tabCad(a){return`<div class="sec">${inp('cliente.id','ID Cliente',{req:
  ${inp('cliente.nome','Nome do Cliente',{req:1})}${sel('cliente.cidade','Cidade',S.cfg.cidades,{req:1})}${inp('cliente.bairro','Bairro')}${inp('cliente.endereco','Endereço',{ph:'Rua, número, complemento'})}${inp('cliente.telefone','Telefone',{type:'tel',mode:'tel',ph:'(75) 90000-0000'})}
  <div class="two">${inp('data','Data da Auditoria',{type:'date',req:1})}${inp('hora','Hora da Auditoria',{type:'time',req:1})}</div>
  ${fld('tec','Técnico Responsável',`<input value="${esc(a.tecnico.nome)}" disabled>`)}${sel('status','Status do Atendimento',STATUS,{req:1})}
- <div class="row"><button class="btn" onclick="A.wapp()">💬 Enviar resumo por WhatsApp</button><button class="btn" onclick="A.wappFotos()">📎 Compartilhar fotos</button>${can.del(a)&&!a.rascunho||(a.rascunho&&can.del(a))?'<button class="btn danger" onclick="A.excluir()">Excluir</button>':''}</div></div>`}
+ <div class="row"><button class="btn" onclick="A.wapp()">💬 Enviar resumo por WhatsApp</button><button class="btn" onclick="A.wappFotos()">📎 Compartilhar fotos</button><button class="btn" onclick="A.wappVideos()">🎥 Compartilhar vídeos</button>${can.del(a)&&!a.rascunho||(a.rascunho&&can.del(a))?'<button class="btn danger" onclick="A.excluir()">Excluir</button>':''}</div></div>`}
 function tabTen(a){const dis=ro()?'disabled':'';return`<div class="sec"><h3>Tentativas de Contato</h3><p class="mut">Quantidade de tentativas realizadas</p>
  <div class="num10">${[0,1,2,3,4,5,6,7,8,9].map(n=>`<button class="nb ${a.tentQtd===n?'on':''}" ${dis} onclick="A.tq(${n})">${n}</button>`).join('')}</div>${S.errs.tentQtd?`<div class="err">${esc(S.errs.tentQtd)}</div>`:''}
  <button class="btn pri big" ${dis||a.tentativas.length>=MAXT?'disabled':''} onclick="A.tAdd()">＋ Registrar tentativa agora (${a.tentativas.length}/${MAXT})</button>
@@ -477,8 +515,8 @@ function tabInf(a){return`<div class="sec"><h3>Dados Técnicos</h3>${inp('tipo',
  ${fld('obs','Observações Técnicas',`<textarea rows="5" ${ro()?'disabled':''} id="obsT" oninput="A.set('obs',this.value)" placeholder="Digite ou use o microfone">${esc(a.obs)}</textarea>${ro()?'':'<button class="btn" onclick="A.voz(\'obsT\',\'obs\')">🎤 Ditar observação</button><button class="btn" onclick="A.audio()">🎙 Registrar por áudio</button>'}`)}${AUD.list(a)}</div>`}
 /* fotos */
 async function loadPhotos(){S.photos.forEach(p=>URL.revokeObjectURL(p.url));S.photos=[];const rows=await IDB.byAud('foto',S.draft.id);for(const r of rows){const m=await decJ(r.m),b=await decB(r.b);S.photos.push({id:r.id,m,url:URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))})}S.photos.sort((x,y)=>x.m.ts.localeCompare(y.m.ts))}
-function tabFot(a){const full=(a.nFotos||0)>=MAXF;return`<div class="sec"><h3>Evidências Fotográficas <span class="mut" id="fcnt">${a.nFotos||0}/${MAXF}</span></h3>${ro()?'':`<div class="row"><label class="btn pri big ${full?'dis':''}">📷 Câmera<input type="file" accept="image/*" capture="environment" hidden ${full?'disabled':''} onchange="A.fotos(this,'camera')"></label><label class="btn big ${full?'dis':''}">🖼 Galeria<input type="file" accept="image/*" multiple hidden ${full?'disabled':''} onchange="A.fotos(this,'galeria')"></label></div>`}
- <p class="mut">As fotos são comprimidas (máx. ${S.cfg.fotoPx}px), recebem data/hora${S.cfg.carimbo?' e coordenadas carimbadas na imagem':''} e ficam criptografadas no aparelho.</p><div id="gal" class="gal"></div></div>`}
+function tabFot(a){const full=(a.nFotos||0)>=MAXF;return`<div class="sec"><h3>Evidências Fotográficas <span class="mut" id="fcnt">${a.nFotos||0}/${MAXF}</span></h3>${ro()?'':`<div class="row"><label class="btn pri big ${full?'dis':''}">📷 Câmera<input type="file" accept="image/*" capture="environment" hidden ${full?'disabled':''} onchange="A.fotos(this,'camera')"></label><label class="btn big ${full?'dis':''}">🖼 Galeria<input type="file" accept="image/*" multiple hidden ${full?'disabled':''} onchange="A.fotos(this,'galeria')"></label><button class="btn big" onclick="A.video()">🎥 Gravar vídeo</button></div>`}
+ <p class="mut">As fotos são comprimidas (máx. ${S.cfg.fotoPx}px), recebem data/hora${S.cfg.carimbo?' e coordenadas carimbadas na imagem':''} e ficam criptografadas no aparelho.</p><div id="gal" class="gal"></div></div>${VID.list(a)}`}
 function drawPhotos(){const g=$('#gal');if(!g)return;g.innerHTML=S.photos.map(p=>`<figure onclick="A.verFoto('${p.id}')"><img src="${p.url}" alt="Evidência"><figcaption>${fdh(p.m.ts)}${p.m.lat!=null?' · 📍':''}</figcaption></figure>`).join('')||'<div class="empty">Nenhuma foto.</div>';const c=$('#fcnt');if(c)c.textContent=S.photos.length+'/'+MAXF}
 async function compress(f,ts,pos){let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){bm=await createImageBitmap(f)}
  const sc=Math.min(1,S.cfg.fotoPx/Math.max(bm.width,bm.height)),w=Math.round(bm.width*sc),h=Math.round(bm.height*sc),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h);bm.close&&bm.close();
@@ -590,13 +628,13 @@ async function confirmarImport(){const p=S.prev;if(!p)return;const sel=$('#impTe
 const gpsTxt=a=>{const s=gpsEval(a);return{s:s.status,d:s.dist==null?null:Math.round(s.dist*10)/10}};
 async function thumb(bytes,mime,max,q=.75){let bm;try{bm=await createImageBitmap(new Blob([bytes],{type:mime}))}catch(e){const c0=document.createElement('canvas');c0.width=160;c0.height=100;const x0=c0.getContext('2d');x0.fillStyle='#e5e7eb';x0.fillRect(0,0,160,100);x0.fillStyle='#6b7280';x0.font='13px sans-serif';x0.textAlign='center';x0.fillText('Imagem indisponível',80,54);const b0=await new Promise(r=>c0.toBlob(r,'image/jpeg',.7));try{SAFE&&SAFE.log&&SAFE.log('FOTO_ILEGIVEL')}catch(_){}return{jpeg:new Uint8Array(await b0.arrayBuffer()),w:160,h:100}}const sc=Math.min(1,max/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*sc)),h=Math.max(1,Math.round(bm.height*sc)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h);bm.close&&bm.close();const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return{jpeg:new Uint8Array(await b.arrayBuffer()),w,h}}
 async function mediaDe(a){const fs=[],ss=[];for(const r of await IDB.byAud('foto',a.id))fs.push({m:await decJ(r.m),b:await decB(r.b)});for(const r of await IDB.byAud('ass',a.id))ss.push({tipo:r.tipo,m:await decJ(r.m),b:await decB(r.b)});fs.sort((x,y)=>x.m.ts.localeCompare(y.m.ts));return{fs,ss}}
-async function gerarXlsx(list,prog){const H=['ID Atendimento','ID Cliente','Nome do Cliente','Cidade','Bairro','Endereço','Telefone','Data da Auditoria','Hora da Auditoria','Técnico Responsável','Status Atendimento','Tentativas de contato','Tipo de atendimento','Tecnologia','Marca','Modelo','Número de Série','Qualidade do Serviço','Resultado da Auditoria','Observações Técnicas','Latitude','Longitude','Precisão GPS (m)','Data/Hora da captura GPS','Validação GPS','Distância do endereço (m)','Fotos','Assinatura do cliente','Assinatura do técnico','Diagnóstico de rede','Áudios do técnico'];
+async function gerarXlsx(list,prog){const H=['ID Atendimento','ID Cliente','Nome do Cliente','Cidade','Bairro','Endereço','Telefone','Data da Auditoria','Hora da Auditoria','Técnico Responsável','Status Atendimento','Tentativas de contato','Tipo de atendimento','Tecnologia','Marca','Modelo','Número de Série','Qualidade do Serviço','Resultado da Auditoria','Observações Técnicas','Latitude','Longitude','Precisão GPS (m)','Data/Hora da captura GPS','Validação GPS','Distância do endereço (m)','Fotos','Assinatura do cliente','Assinatura do técnico','Diagnóstico de rede','Áudios do técnico','Vídeos'];
  const R=[H],T=[['ID Atendimento','ID Cliente','Nº','Data/Hora da tentativa','Observação']],F=[['ID Atendimento','ID Cliente','Foto','Data/Hora','Origem','Latitude','Longitude']],G=[['ID Atendimento','ID Cliente','Tipo','Assinada em','Imagem']],fi=[],gi=[],fh={},gh={};let i=0;
- for(const a of list){prog&&prog(++i,list.length);const g=gpsTxt(a),c=a.cliente;R.push([a.id,c.id,c.nome,c.cidade,c.bairro,c.endereco,c.telefone,a.data,a.hora,a.tecnico.nome,a.status,a.tentQtd,a.tipo,a.tecnologia,a.eq.marca,a.eq.modelo,a.eq.serie,a.qualidade,a.resultado,a.obs,a.gps?a.gps.lat:null,a.gps?a.gps.lon:null,a.gps?Math.round(a.gps.prec):null,a.gps?a.gps.ts:'',g.s,g.d,a.nFotos||0,a.ass.CLIENTE?fdh(a.ass.CLIENTE):'',a.ass.TECNICO?fdh(a.ass.TECNICO):'',ND.txt(a,' | '),AUD.txt(a)]);
+ for(const a of list){prog&&prog(++i,list.length);const g=gpsTxt(a),c=a.cliente;R.push([a.id,c.id,c.nome,c.cidade,c.bairro,c.endereco,c.telefone,a.data,a.hora,a.tecnico.nome,a.status,a.tentQtd,a.tipo,a.tecnologia,a.eq.marca,a.eq.modelo,a.eq.serie,a.qualidade,a.resultado,a.obs,a.gps?a.gps.lat:null,a.gps?a.gps.lon:null,a.gps?Math.round(a.gps.prec):null,a.gps?a.gps.ts:'',g.s,g.d,a.nFotos||0,a.ass.CLIENTE?fdh(a.ass.CLIENTE):'',a.ass.TECNICO?fdh(a.ass.TECNICO):'',ND.txt(a,' | '),AUD.txt(a),VID.txt(a)]);
   a.tentativas.forEach((t,k)=>T.push([a.id,c.id,k+1,t.dh,t.obs]));const md=await mediaDe(a);
   for(const f of md.fs){const r=F.length,th=await thumb(f.b,'image/jpeg',150,.7);F.push([a.id,c.id,'',f.m.ts,f.m.origem,f.m.lat,f.m.lon]);fi.push({row:r,col:2,jpeg:th.jpeg,w:th.w,h:th.h});fh[r]=th.h+6}
   for(const s of md.ss){const r=G.length,th=await thumb(s.b,'image/png',180,.8);G.push([a.id,c.id,s.tipo,s.m.ts,'']);gi.push({row:r,col:4,jpeg:th.jpeg,w:th.w,h:th.h});gh[r]=th.h+6}}
- return LIB.xlsxWrite([{name:'Auditorias',rows:R,widths:[38,12,28,18,16,28,16,14,12,22,16,12,20,14,12,12,18,16,20,40,12,12,12,22,18,14,8,20,20,60,24]},{name:'Tentativas',rows:T,widths:[38,12,6,24,50]},{name:'Fotos',rows:F,widths:[38,12,24,22,10,12,12],images:fi,rowHeights:fh},{name:'Assinaturas',rows:G,widths:[38,12,10,24,28],images:gi,rowHeights:gh}])}
+ return LIB.xlsxWrite([{name:'Auditorias',rows:R,widths:[38,12,28,18,16,28,16,14,12,22,16,12,20,14,12,12,18,16,20,40,12,12,12,22,18,14,8,20,20,60,24,24]},{name:'Tentativas',rows:T,widths:[38,12,6,24,50]},{name:'Fotos',rows:F,widths:[38,12,24,22,10,12,12],images:fi,rowHeights:fh},{name:'Assinaturas',rows:G,widths:[38,12,10,24,28],images:gi,rowHeights:gh}])}
 const payloadRow=a=>({id:a.cliente.id,nome:a.cliente.nome,cidade:a.cliente.cidade,bairro:a.cliente.bairro,endereco:a.cliente.endereco,telefone:a.cliente.telefone,data:a.data,hora:a.hora,status:a.status,tecnico:a.tecnico.user});
 async function gerarPdf(list,prog){const pdf=new LIB.Pdf({title:'Relatório de Auditorias - C.O.T.E.C',payload:JSON.stringify({v:1,kind:'cristal-auditorias',auditorias:list.map(payloadRow)})}),e=S.ex;
  pdf.text(pdf.M,pdf.y,'C.O.T.E.C',20,true,[11,61,145]);pdf.y+=28;pdf.para('Relatório de Auditorias Técnicas',{size:14,bold:true});pdf.para(`Gerado em ${fdh(iso())} por ${S.user.nome} (${perfilNome[S.user.perfil]}) · ${list.length} atendimento(s)`,{size:9,color:[90,90,90]});
@@ -604,7 +642,7 @@ async function gerarPdf(list,prog){const pdf=new LIB.Pdf({title:'Relatório de A
  const ok=list.filter(a=>a.resultado),conf=ok.filter(a=>a.resultado==='Conforme').length;pdf.heading('Resumo');pdf.table(['Status','Quantidade'],STATUS.map(s=>[s,list.filter(a=>a.status===s).length]),[300,215]);
  pdf.kv([['Taxa de conformidade',ok.length?(conf/ok.length*100).toFixed(1).replace('.',',')+'% ('+conf+' de '+ok.length+' avaliadas)':'—'],['Tentativas de contato (total)',String(list.reduce((s,a)=>s+a.tentQtd,0))]],170);
  let i=0;for(const a of list){prog&&prog(++i,list.length);pdf.newPage();const c=a.cliente,g=gpsEval(a);pdf.heading(`${c.nome} · ID ${c.id}`,13);
-  pdf.kv([['Data / Hora',fdata(a.data)+' '+a.hora],['Status',a.status],['Técnico responsável',a.tecnico.nome],['Cidade / Bairro',(c.cidade||'-')+' / '+(c.bairro||'-')],['Endereço',c.endereco],['Telefone',c.telefone],['Tipo / Tecnologia',(a.tipo||'-')+' / '+(a.tecnologia||'-')],['Equipamento',[a.eq.marca,a.eq.modelo].filter(Boolean).join(' ')+(a.eq.serie?' · série '+a.eq.serie:'')],['Equipamentos retirados',retTxt(a)],['Diagnóstico de rede',ND.txt(a)||'Não realizado'],['Áudios do técnico',AUD.txt(a)||'Nenhum'],['Qualidade / Resultado',(a.qualidade||'-')+' / '+(a.resultado||'-')],
+  pdf.kv([['Data / Hora',fdata(a.data)+' '+a.hora],['Status',a.status],['Técnico responsável',a.tecnico.nome],['Cidade / Bairro',(c.cidade||'-')+' / '+(c.bairro||'-')],['Endereço',c.endereco],['Telefone',c.telefone],['Tipo / Tecnologia',(a.tipo||'-')+' / '+(a.tecnologia||'-')],['Equipamento',[a.eq.marca,a.eq.modelo].filter(Boolean).join(' ')+(a.eq.serie?' · série '+a.eq.serie:'')],['Equipamentos retirados',retTxt(a)],['Diagnóstico de rede',ND.txt(a)||'Não realizado'],['Áudios do técnico',AUD.txt(a)||'Nenhum'],['Vídeos',VID.txt(a)||'Nenhum'],['Qualidade / Resultado',(a.qualidade||'-')+' / '+(a.resultado||'-')],
    ['Geolocalização',a.gps?`${a.gps.lat.toFixed(6)}, ${a.gps.lon.toFixed(6)} (±${Math.round(a.gps.prec)} m) em ${fdh(a.gps.ts)} · ${g.status}${g.dist!=null?' · '+Math.round(g.dist)+' m do endereço':''}`:'Não capturada'],['Observações técnicas',a.obs]]);
   pdf.para(`Tentativas de contato: ${a.tentQtd}`,{size:11,bold:true});if(a.tentativas.length)pdf.table(['Data/Hora','Observação'],a.tentativas.map(t=>[fdh(t.dh),t.obs]),[130,385]);
   const md=await mediaDe(a);if(md.fs.length){pdf.para(`Evidências fotográficas (${md.fs.length})`,{size:11,bold:true});const W=(pdf.W-2*pdf.M-20)/3;let row=[];const flush=()=>{if(!row.length)return;const h=Math.max(...row.map(r=>r.h))+22;pdf.need(h);let x=pdf.M;for(const r of row){pdf.image(r.t.jpeg,r.t.w,r.t.h,x,pdf.y,r.w,r.h);pdf.text(x,pdf.y+r.h+2,fdh(r.m.ts)+(r.m.lat!=null?' · '+r.m.lat.toFixed(4)+','+r.m.lon.toFixed(4):''),6.5,false,[90,90,90]);x+=W+10}pdf.y+=h;row=[]};
@@ -647,16 +685,23 @@ const SAFE=(()=>{
  function banner(msg){const now=Date.now();if(now-lastShow<10000)return;lastShow=now;
   let b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.setAttribute('role','status');b.style.cssText='position:fixed;left:8px;right:8px;bottom:76px;z-index:300;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:12px;font:13px/1.35 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)';document.body.appendChild(b)}
   b.textContent='Ocorreu um erro, mas o app continua funcionando: '+msg;b.style.display='block';clearTimeout(b._t);b._t=setTimeout(()=>{b.style.display='none'},9000)}
- function rec(msg,src,line){try{msg=String(msg==null?'erro':msg).slice(0,300);const t=Date.now(),file=String(src||'').split('/').pop().slice(0,60);
-   s('cristal_lasterr',JSON.stringify({t,msg,src:file,line:line||null}));
+ function rec(msg,src,line,stack){try{msg=String(msg==null?'erro':msg).slice(0,300);const t=Date.now(),file=String(src||'').split('/').pop().slice(0,60);
+   s('cristal_lasterr',JSON.stringify({t,msg,src:file,line:line||null,pilha:String(stack||'').split('\n').slice(0,4).join(' | ').slice(0,400)}));
    hits=hits.filter(x=>t-x<30000);hits.push(t);
-   try{if(!(msg===lastMsg&&t-lastLog<5000)&&typeof logA==='function'&&typeof S!=='undefined'&&S.user){lastMsg=msg;lastLog=t;logA('ERRO_JS','app',null,{msg,src:file,line:line||null,view:S.view||null})}}catch(e){}
+   try{if(!(msg===lastMsg&&t-lastLog<5000)&&typeof logA==='function'&&typeof S!=='undefined'&&S.user){lastMsg=msg;lastLog=t;logA('ERRO_JS','app',null,{msg,src:file,line:line||null,view:S.view||null,pilha:String(stack||'').split('\n').slice(0,4).join(' | ').slice(0,400),ua:(navigator.userAgent||'').slice(0,140)})}}catch(e){}
    banner(msg);
    if(hits.length>=3&&g('cristal_fx')!=='low'){s('cristal_fx','low');if(typeof S!=='undefined'&&S.view==='central'&&typeof CK!=='undefined')setTimeout(()=>{try{CK.render()}catch(e){}},300)}
   }catch(e){}}
- addEventListener('error',e=>rec(e.message,e.filename,e.lineno));
- addEventListener('unhandledrejection',e=>{const r=e.reason;rec(r&&r.message?r.message:r)});
+ const RUIDO=/ResizeObserver loop|^Script error\.?$/i;
+ addEventListener('error',e=>{if(RUIDO.test(String(e.message||'')))return;rec(e.message,e.filename,e.lineno,e.error&&e.error.stack)});
+ addEventListener('unhandledrejection',e=>{const r=e.reason,m=r&&r.message?r.message:r;if(RUIDO.test(String(m||'')))return;rec(m,'',0,r&&r.stack)});
  return{rec,last}})();
+
+/* BK: botão Voltar do Android fecha o painel/etapa aberto em vez de sair do app */
+const BK=(()=>{const st=[];let sk=0;
+ addEventListener('popstate',()=>{if(sk>0){sk--;return}const f=st.pop();try{f&&f()}catch(e){}});
+ return{push(fn){try{st.push(fn);history.pushState({cotec:1},'')}catch(e){}},
+  pop(fn){const i=st.lastIndexOf(fn);if(i<0)return;st.splice(i,1);try{sk++;history.back()}catch(e){sk=0}}}})();
 
 /* =====================================================================
    CAMADA DE DADOS SIMULADOS (DEMONSTRAÇÃO)
@@ -934,6 +979,7 @@ const WAPP=(()=>{
    '',
    ...(a.diag&&ND.txt(a)?['*Diagnóstico de rede*',ND.txt(a),'']:[]),
    ...(AUD.txt(a)?['*Áudios do técnico*',AUD.txt(a)+' (os áudios ficam no aparelho; compartilhe pelo botão Compartilhar)','']:[]),
+   ...(VID.txt(a)?['*Vídeos*',VID.txt(a),'']:[]),
    `*Registro fotográfico* (${fotos.length})`,
    ...(fotos.length?fotos.map((m,i)=>`${i+1}) ${fdhs(m.ts)} · ${loc(m,link)}${m.origem?' · '+m.origem:''}`):['Nenhuma foto registrada'])
   ].join('\n');
@@ -946,7 +992,26 @@ const WAPP=(()=>{
    const files=md.fs.map((x,i)=>new File([x.b],`${osCode(a)}-foto${i+1}.jpg`,{type:'image/jpeg'}));
    if(!navigator.canShare||!navigator.canShare({files}))return toast('Este aparelho/navegador não permite compartilhar imagens direto. Envie as fotos pela galeria.');
    await navigator.share({files,title:'Fotos '+osCode(a),text:texto(a,md.fs.map(x=>x.m))})}catch(e){if(e&&e.name!=='AbortError')toast('Não foi possível compartilhar: '+((e&&e.message)||'erro'))}}
- return{texto,metas,enviar,fotos}})();
+ /* um único comando: texto + fotos + vídeos pela janela de compartilhar do Android.
+    O link wa.me só leva texto; por isso, com arquivos, o texto também é copiado (o WhatsApp pode descartá-lo). */
+ const LIMITE_ENVIO=50*1048576;
+ async function tudo(){const a=S.draft;if(!a)return;
+  let md={fs:[]},vf=[];
+  try{md=await mediaDe(a)}catch(e){toast('Não foi possível ler as fotos.')}
+  try{vf=await VID.files(a)}catch(e){toast('Não foi possível ler os vídeos.')}
+  const t=texto(a,md.fs.map(x=>x.m)),pf=md.fs.map((x,i)=>new File([x.b],`${osCode(a)}-foto${i+1}.jpg`,{type:'image/jpeg'}));
+  let files=[...pf,...vf];
+  if(!files.length)return enviar();
+  if(files.reduce((n,f)=>n+f.size,0)>LIMITE_ENVIO&&vf.length){files=pf;toast('Fotos e vídeos juntos passam de 50 MB. Enviando texto e fotos; envie os vídeos em "Compartilhar vídeos".',7000)}
+  if(!files.length||!navigator.canShare||!navigator.canShare({files})){toast('Este aparelho/navegador não envia arquivos direto. Enviando só o texto; use a galeria para as fotos e vídeos.',7000);return enviar()}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(t)}catch(e){}
+  toast('Texto copiado. Na janela do Android escolha o WhatsApp e o contato. Se o texto não aparecer, cole-o.',7000);
+  try{await navigator.share({files,title:'Ocorrência '+osCode(a),text:t})}catch(e){if(e&&e.name!=='AbortError'){toast('Não foi possível compartilhar os arquivos ('+((e&&e.message)||'erro')+'). Enviando só o texto.',6000);enviar()}}}
+ async function videos(){const a=S.draft;if(!a)return;let vf=[];try{vf=await VID.files(a)}catch(e){return toast('Não foi possível ler os vídeos.')}
+  if(!vf.length)return toast('Este atendimento não tem vídeos.');
+  if(!navigator.canShare||!navigator.canShare({files:vf}))return toast('Este aparelho/navegador não permite compartilhar vídeos direto. Abra o app no Chrome do Android.',6000);
+  try{await navigator.share({files:vf,title:'Vídeos '+osCode(a),text:'Vídeos da ocorrência '+osCode(a)})}catch(e){if(e&&e.name!=='AbortError')toast('Não foi possível compartilhar: '+((e&&e.message)||'erro'))}}
+ return{texto,metas,enviar,fotos,videos,tudo,LIMITE_ENVIO}})();
 
 /* =====================================================================
    DITADO + REGISTRO POR ÁUDIO (Observações Técnicas)
@@ -1057,6 +1122,80 @@ const AUD=(()=>{
  async function del(id){if(!(await ask('Apagar este áudio do atendimento? Não dá para desfazer.','Apagar',true)))return;await IDB.del('audio',id);const a=S.draft;a.audios=(a.audios||[]).filter(x=>x.id!==id);a.nAudio=a.audios.length;if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}S.dirty=S.touched=true;queueSave();renderEditor()}
  const txt=a=>{const L=a&&Array.isArray(a.audios)?a.audios:[];if(!L.length)return'';const t=L.reduce((s,x)=>s+(x.dur||0),0);return L.length+' gravação(ões), '+mmss(t)+' no total'};
  return{ditar,open,start,pause,stop,cancel,useText,list,play,share,del,txt,modalOff,MAXN,MAXS,pickMime}})();
+
+/* =====================================================================
+   VID: vídeos do atendimento (gravar no app, até 60 s, máx. 3 por atendimento).
+   - Gravação com MediaRecorder (câmera traseira + áudio), bitrate baixo para facilitar o envio.
+   - Armazenamento: object store 'video' do IndexedDB (banco v3), criptografado como fotos e áudios.
+   - Campos aditivos do atendimento: a.videos=[{id,ts,dur,size}], a.nVideo.
+   - Compartilhar: navigator.share com arquivos (o técnico escolhe o WhatsApp na janela do Android).
+   ===================================================================== */
+const VID=(()=>{
+ const MAXS=60,MAXN=3,VBPS=1000000,ABPS=64000;
+ const mmss=s=>{s=Math.max(0,Math.round(s||0));return pad(Math.floor(s/60))+':'+pad(s%60)};
+ const MB=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';
+ const CAMHELP='Para liberar: toque no cadeado ao lado do endereço > Permissões > Câmera e Microfone > Permitir. No app instalado: Configurações do Android > Apps > C.O.T.E.C > Permissões.';
+ const errCam=e=>{const n=e&&e.name;if(n==='NotAllowedError'||n==='SecurityError')return'Câmera ou microfone bloqueado. '+CAMHELP;if(n==='NotFoundError'||n==='OverconstrainedError')return'Nenhuma câmera encontrada neste aparelho.';if(n==='NotReadableError'||n==='AbortError')return'A câmera está em uso por outro aplicativo. Feche-o e tente de novo.';return'Não foi possível acessar a câmera'+(n?' ('+n+')':'')+'.'};
+ const pickMime=()=>{if(!window.MediaRecorder)return null;for(const m of['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return''};
+ const ext=m=>/mp4/.test(m||'')?'mp4':'webm';
+ const lock=()=>{const b=document.querySelector('#modal .mbk');if(b)b.dataset.lock='1'};
+ const setSt=t=>{const e=document.getElementById('vidSt');if(e)e.textContent=t};
+ const urls=new Map();
+ let R=null;
+ const elapsed=()=>R?(R.acc+(R.paused?0:Date.now()-R.seg0))/1000:0;
+ function ui(){const t=document.getElementById('vidT');if(t)t.textContent=mmss(elapsed())+' / '+mmss(MAXS);if(R&&elapsed()>=MAXS)stop()}
+ function teardown(){if(!R)return;const r=R;clearInterval(r.tm);try{r.stream&&r.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{r.wl&&r.wl.release()}catch(e){}removeEventListener('visibilitychange',r.vis);const v=document.getElementById('vidV');if(v){try{v.srcObject=null}catch(e){}}}
+ function recHtml(){return`<div class="vidm"><h3>🎥 Gravar vídeo</h3><p class="mut note">Grave a ocorrência. O vídeo fica criptografado neste aparelho e funciona sem internet. Máx. ${MAXS} s por vídeo e ${MAXN} por atendimento.</p>
+  <video id="vidV" playsinline muted autoplay class="vidv"></video><div class="audt mono" id="vidT">00:00 / ${mmss(MAXS)}</div><p id="vidSt" class="mut">Toque em Gravar quando estiver pronto.</p>
+  <div class="row" id="vidBt"><button class="btn" onclick="VID.cancel()">Fechar</button><button class="btn pri" id="vidG" onclick="VID.start()">● Gravar</button></div><div id="vidRes"></div></div>`}
+ function open(){const a=S.draft;if(!a)return;
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||!window.MediaRecorder)return toast('Este navegador não consegue gravar vídeo. Atualize o Chrome ou use outro navegador.',6000);
+  if((a.videos||[]).length>=MAXN)return toast('Limite de '+MAXN+' vídeos por atendimento. Apague algum para gravar outro.');
+  modal(recHtml(),'vidbox')}
+ async function start(){if(R)return;setSt('Pedindo acesso à câmera e ao microfone…');
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){if(e&&(e.name==='NotFoundError'||e.name==='OverconstrainedError')){try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}catch(e2){return setSt(errCam(e2))}}else return setSt(errCam(e))}
+  const mime=pickMime();let rec;try{rec=new MediaRecorder(stream,Object.assign(mime?{mimeType:mime}:{},{videoBitsPerSecond:VBPS,audioBitsPerSecond:ABPS}))}catch(e){stream.getTracks().forEach(t=>t.stop());return setSt('Este aparelho não conseguiu iniciar a gravação ('+(e&&e.name||'erro')+').')}
+  R={stream,rec,chunks:[],mime:rec.mimeType||mime||'video/webm',acc:0,seg0:Date.now(),paused:false,stopping:false};
+  const v=document.getElementById('vidV');if(v){v.srcObject=stream;v.play&&v.play().catch(()=>{})}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)R&&R.chunks.push(e.data)};
+  rec.onerror=()=>{setSt('Erro na gravação. O que foi gravado até aqui será salvo.');stop()};
+  stream.getTracks().forEach(t=>{t.onended=()=>{if(R&&!R.stopping){setSt('A câmera foi desligada. Salvando o que foi gravado…');stop()}}});
+  try{if(navigator.wakeLock)R.wl=await navigator.wakeLock.request('screen')}catch(e){}
+  R.vis=()=>{if(document.hidden&&R&&!R.stopping){setSt('O app saiu da tela: vídeo salvo.');stop()}};addEventListener('visibilitychange',R.vis);
+  rec.start(1000);R.tm=setInterval(ui,250);lock();
+  document.getElementById('vidBt').innerHTML='<button class="btn danger" onclick="VID.stop()">⏹ Parar e salvar</button>';
+  setSt('● Gravando…')}
+ function stop(){if(!R||R.stopping)return;const r=R;r.stopping=true;if(!r.paused)r.acc+=Date.now()-r.seg0;r.paused=true;
+  r.rec.onstop=()=>finish(r);try{if(r.rec.state!=='inactive')r.rec.stop();else finish(r)}catch(e){finish(r)}}
+ async function finish(r){if(r.done)return;r.done=true;teardown();R=null;
+  const dur=r.acc/1000,blob=new Blob(r.chunks,{type:r.mime});
+  if(!blob.size||dur<0.5){setSt('A gravação ficou vazia. Verifique a câmera e tente de novo.');rebuttons();return}
+  const a=S.draft;if(!a)return;
+  try{const bytes=new Uint8Array(await blob.arrayBuffer()),pos=(typeof gpsNow!=='undefined'&&gpsNow&&gpsNow())||null,meta={ts:iso(),dur:Math.round(dur),mime:r.mime,size:bytes.length},row={id:uid(),aud:a.id,m:await encJ(meta),b:await encB(bytes)};
+   await IDB.put('video',row);a.videos=Array.isArray(a.videos)?a.videos:[];a.videos.push({id:row.id,ts:meta.ts,dur:meta.dur,size:meta.size});a.nVideo=a.videos.length;S.dirty=S.touched=true;queueSave();
+   const res=document.getElementById('vidRes');if(res)res.innerHTML=`<div class="gst gok">Vídeo salvo no atendimento (${mmss(dur)}, ${MB(bytes.length)}).</div>`;
+   setSt('Pronto. Você pode gravar outro vídeo ou fechar.');rebuttons(true);renderKeep()}
+  catch(e){setSt('Não foi possível salvar o vídeo: '+((e&&e.message)||'erro'))}}
+ function rebuttons(saved){const b=document.getElementById('vidBt');if(b)b.innerHTML=`<button class="btn" onclick="VID.cancel()">Fechar</button>${(S.draft&&(S.draft.videos||[]).length>=MAXN)?'':'<button class="btn pri" id="vidG" onclick="VID.start()">● Gravar '+(saved?'outro':'de novo')+'</button>'}`}
+ function renderKeep(){const l=document.getElementById('vidl');if(l&&S.draft)l.outerHTML=list(S.draft)}
+ function cancel(){if(R&&!R.stopping){stop();return}closeModal()}
+ function modalOff(){if(R&&!R.stopping)stop()}
+ /* ---------------- lista no atendimento ---------------- */
+ const roF=()=>{try{return typeof ro==='function'?ro():false}catch(e){return false}};
+ function list(a){const L=Array.isArray(a.videos)?a.videos:[];
+  return`<div class="audl vidl" id="vidl"><h4>Vídeos <span class="mut">${L.length}/${MAXN}</span></h4>${L.length?L.map((x,i)=>`<div class="audi"><div><b>Vídeo ${i+1}</b> <small class="mut">${esc(fdh(x.ts))} · ${mmss(x.dur)} · ${MB(x.size||0)}</small></div><div class="audbt"><button class="btn" onclick="VID.play('${x.id}')">▶ Assistir</button><button class="btn" onclick="VID.share('${x.id}')">Compartilhar</button>${roF()?'':`<button class="btn danger" onclick="VID.del('${x.id}')">Apagar</button>`}</div><div class="audp" id="vidp-${x.id}"></div></div>`).join(''):'<p class="mut">Nenhum vídeo neste atendimento.</p>'}${roF()?'':`<div class="row"><button class="btn big" ${L.length>=MAXN?'disabled':''} onclick="A.video()">🎥 Gravar vídeo</button></div>`}</div>`}
+ async function load(id){const row=await IDB.get('video',id);if(!row)throw new Error('Vídeo não encontrado');return{m:await decJ(row.m),b:await decB(row.b)}}
+ async function play(id){try{const{m,b}=await load(id),box=document.getElementById('vidp-'+id);if(!box)return;if(urls.has(id))URL.revokeObjectURL(urls.get(id));const u=URL.createObjectURL(new Blob([b],{type:m.mime||'video/webm'}));urls.set(id,u);
+   box.innerHTML=`<video controls playsinline src="${u}" style="width:100%;border-radius:10px;background:#000"></video>`;const v=box.querySelector('video');v.addEventListener('loadedmetadata',()=>{if(v.duration===Infinity){v.currentTime=1e101;v.ontimeupdate=()=>{v.ontimeupdate=null;v.currentTime=0}}});v.play&&v.play().catch(()=>{})}catch(e){toast('Não foi possível abrir o vídeo: '+((e&&e.message)||'erro'))}}
+ /* arquivos para compartilhar (usado também pelo WhatsApp num toque) */
+ async function files(a){const out=[];const L=Array.isArray(a.videos)?a.videos:[];for(let i=0;i<L.length;i++){const{m,b}=await load(L[i].id);out.push(new File([b],`${osCode(a)}-video${i+1}.${ext(m.mime)}`,{type:m.mime||'video/webm'}))}return out}
+ async function share(id){try{const{m,b}=await load(id),a=S.draft,i=Math.max(0,(a.videos||[]).findIndex(x=>x.id===id)),f=new File([b],`${osCode(a)}-video${i+1}.${ext(m.mime)}`,{type:m.mime||'video/webm'});
+   if(!navigator.canShare||!navigator.canShare({files:[f]}))return toast('Este aparelho/navegador não permite compartilhar o vídeo direto. Abra o app no Chrome do Android para compartilhar.',6000);
+   await navigator.share({files:[f],title:'Vídeo '+osCode(a)})}catch(e){if(e&&e.name!=='AbortError')toast('Não foi possível compartilhar: '+((e&&e.message)||'erro'))}}
+ async function del(id){if(!(await ask('Apagar este vídeo do atendimento? Não dá para desfazer.','Apagar',true)))return;await IDB.del('video',id);const a=S.draft;a.videos=(a.videos||[]).filter(x=>x.id!==id);a.nVideo=a.videos.length;if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}S.dirty=S.touched=true;queueSave();renderEditor()}
+ const txt=a=>{const L=a&&Array.isArray(a.videos)?a.videos:[];if(!L.length)return'';const t=L.reduce((s,x)=>s+(x.dur||0),0);return L.length+' vídeo(s), '+mmss(t)+' no total'};
+ return{open,start,stop,cancel,list,play,share,del,files,txt,modalOff,MAXN,MAXS,pickMime}})();
 
 /* =====================================================================
    IDENTIFICAR REDE + DIAGNÓSTICO DO CLIENTE (dados reais, sem simulação)
@@ -1180,11 +1319,16 @@ const ND=(()=>{
  function refresh(){const e=evalAll(st);for(const s of STEPS){const b=document.getElementById('nds-'+s.id);if(b){const r=e.passos[s.id];b.className='stat '+(r.st==='nd'?'':r.st);b.textContent=SL[r.st]}}const m=document.getElementById('ndSum');if(m)m.innerHTML=sumH();const rd=document.getElementById('ndRede');if(rd)rd.innerHTML=redeH()}
  function opts(){const L=(typeof visible==='function'?visible():S.aud).filter(a=>a.status!=='Cancelado').sort((x,y)=>String(y.data+y.hora).localeCompare(String(x.data+x.hora))).slice(0,80);
   return`<option value="">Sem vínculo (somente consulta, não salva)</option>`+L.map(a=>`<option value="${a.id}" ${a.id===openId?'selected':''}>${osCode(a)} · ${esc(a.cliente.nome||'sem nome')} · ${fdata(a.data)}${a.diag?' · com diagnóstico':''}</option>`).join('')}
- function render(){const L=LIM();modal(`<div class="ndm"><div class="gmh"><h3>📡 Diagnóstico de rede do cliente</h3><button class="btn" onclick="ND.close()">Fechar</button></div>
+ /* navegação por etapa: abre um item por vez, com Voltar e Próximo */
+ let cur=null,bk=null;
+ function navH(id){const i=STEPS.findIndex(x=>x.id===id),nx=STEPS[i+1];return`<div class="ndnav"><button class="btn" onclick="ND.back()">← Voltar ao checklist</button>${nx?`<button class="btn pri" onclick="ND.next('${id}')">Próximo: ${esc(nx.nome)} →</button>`:'<button class="btn pri" onclick="ND.back()">Concluir etapas ✓</button>'}</div>`}
+ function showStep(id){const l=document.querySelector('.nds-l');if(!l)return;cur=id;l.classList.add('one');for(const s of STEPS){const w=document.getElementById('nd-'+s.id),b=document.getElementById('ndb-'+s.id),h=b&&b.previousElementSibling;if(!w||!b)continue;const on=s.id===id;w.classList.toggle('cur',on);b.classList.toggle('hide',!on);if(h)h.setAttribute('aria-expanded',String(on))}const w=document.getElementById('nd-'+id);w&&w.scrollIntoView&&w.scrollIntoView({block:'start'})}
+ function hideStep(){const l=document.querySelector('.nds-l');cur=null;if(!l)return;l.classList.remove('one');for(const s of STEPS){const w=document.getElementById('nd-'+s.id),b=document.getElementById('ndb-'+s.id),h=b&&b.previousElementSibling;if(w)w.classList.remove('cur');if(b)b.classList.add('hide');if(h)h.setAttribute('aria-expanded','false')}refresh();l.scrollIntoView&&l.scrollIntoView({block:'start'})}
+ function render(){cur=null;bk=null;const L=LIM();modal(`<div class="ndm"><div class="gmh"><h3>📡 Diagnóstico de rede do cliente</h3><button class="btn" onclick="ND.close()">Fechar</button></div>
   <p class="mut note">Dados reais: a medição é feita neste celular e as leituras são digitadas por você. Nenhum valor é inventado ou simulado.</p>
   <label>Atendimento (O.S.)<select id="ndAud" onchange="ND.link(this.value)">${opts()}</select></label>
   <div id="ndRedes">${redesH()}</div><button class="btn pri big" id="ndId" onclick="ND.medir()">📡 Identificar rede</button><div id="ndRede"></div>
-  <h4>Checklist de diagnóstico</h4><div class="nds-l">${STEPS.map(s=>`<div class="nds" id="nd-${s.id}"><button class="ndsh" onclick="ND.tog('${s.id}')" aria-expanded="false">${IC(s.id)}<b>${esc(s.nome)}</b><span id="nds-${s.id}" class="stat">Não medido</span></button><div class="ndb hide" id="ndb-${s.id}">${s.c.map(f=>fieldH(s,f)).join('')}${s.id==='sinal'?`<p class="mut note">Faixas usadas: OK de ${ptn(L.rxOkMin)} a ${ptn(L.rxOkMax)} dBm; atenção de ${ptn(L.rxCrit)} a ${ptn(L.rxOkMin)}; crítico abaixo de ${ptn(L.rxCrit)} ou acima de ${ptn(L.rxOkMax)} dBm.</p>`:''}${s.id==='lat'?`<p class="mut note">A medição do botão Identificar rede entra automaticamente neste item (latência e perda).</p>`:''}</div></div>`).join('')}</div>
+  <h4>Checklist de diagnóstico</h4><div class="nds-l">${STEPS.map(s=>`<div class="nds" id="nd-${s.id}"><button class="ndsh" onclick="ND.tog('${s.id}')" aria-expanded="false">${IC(s.id)}<b>${esc(s.nome)}</b><span id="nds-${s.id}" class="stat">Não medido</span></button><div class="ndb hide" id="ndb-${s.id}">${navH(s.id)}${s.c.map(f=>fieldH(s,f)).join('')}${s.id==='sinal'?`<p class="mut note">Faixas usadas: OK de ${ptn(L.rxOkMin)} a ${ptn(L.rxOkMax)} dBm; atenção de ${ptn(L.rxCrit)} a ${ptn(L.rxOkMin)}; crítico abaixo de ${ptn(L.rxCrit)} ou acima de ${ptn(L.rxOkMax)} dBm.</p>`:''}${s.id==='lat'?`<p class="mut note">A medição do botão Identificar rede entra automaticamente neste item (latência e perda).</p>`:''}${navH(s.id)}</div></div>`).join('')}</div>
   <div id="ndSum"></div>
   <div class="ndbt"><button class="btn pri" onclick="ND.save()">💾 Salvar no atendimento</button><button class="btn" onclick="ND.copy()">📋 Copiar texto</button><button class="btn" onclick="ND.wapp()">💬 Enviar por WhatsApp</button><button class="btn" onclick="ND.clear()">Limpar</button>${typeof can!=='undefined'&&can.admin()?'<button class="btn" onclick="ND.lim()">⚙ Limites</button>':''}</div></div>`,'ndbox');
   refresh()}
@@ -1202,10 +1346,12 @@ const ND=(()=>{
  const curTxt=()=>{const e=evalAll(st);return txt({diag:{ts:st.ts,rede:st.rede,res:{geral:e.geral,passos:Object.fromEntries(STEPS.map(s=>[s.id,{st:e.passos[s.id].st,ln:e.passos[s.id].ln,ac:e.passos[s.id].ac}])),ac:e.ac}}})};
  return{STEPS,LIM,DEF,evalStep,evalAll,medir,txt,redeTxt,
   open(id){if(!(S.user))return;if(id!==undefined){openId=id||null;const a=target(openId);st=a&&a.diag?fromDiag(a.diag):fresh();if(a&&!st.redes.length)st.redes=prevRedes(a)}else if(!st)st=fresh();render()},
-  close(){closeModal()},
+  close(){if(bk){const b=bk;bk=null;BK.pop(b)}closeModal()},
   link(v){openId=v||null;const a=target(openId);if(!a||!a.diag)return;const vazio=!st.rede&&!Object.values(st.itens).some(o=>Object.values(o).some(x=>x!==''&&x!=null));
    if(vazio){st=fromDiag(a.diag);render();toast('Diagnóstico salvo deste atendimento carregado.')}else toast('Este atendimento já tem diagnóstico salvo; ao salvar, ele será substituído pelo atual.')},
-  tog(id){const b=document.getElementById('ndb-'+id);if(!b)return;const on=b.classList.toggle('hide');const h=b.previousElementSibling;if(h)h.setAttribute('aria-expanded',String(!on))},
+  tog(id){if(!document.getElementById('ndb-'+id))return;if(!bk){bk=()=>{bk=null;hideStep()};BK.push(bk)}showStep(id)},
+  back(){const b=bk;bk=null;hideStep();b&&BK.pop(b)},
+  next(id){const i=STEPS.findIndex(x=>x.id===id),nx=STEPS[i+1];refresh();if(nx)showStep(nx.id);else ND.back()},
   set(id,k,v){st.itens[id]=st.itens[id]||{};st.itens[id][k]=v;st.ts=iso();refresh()},
   async medir(){if(busy)return;st.aviso='';const rd=st.redes[st.sel];
    if(!rd){st.aviso='Escolha ou cadastre a rede do local que será medida.';refresh();return}
@@ -1250,7 +1396,7 @@ const SAT_ATTR='Imagens © Esri, Maxar, Earthstar Geographics e comunidade GIS';
 /* fonte: cidadesdomeubrasil.com.br (páginas de cada município; coordenadas da sede) */
 const SAT_LL={'Ubaíra':[-13.2714,-39.666],'Santa Inês':[-13.2793,-39.814],'Laje':[-13.1822,-39.425],'Milagres':[-12.87,-39.8589],'Brejões':[-13.1039,-39.7988],'Santa Terezina':[-12.7697,-39.5215]};
 const SAT=(()=>{
- const T=256,ZMIN=8,ZMAX=17,BOX={la:[-14.3,-12.4],lo:[-40.8,-38.8]};
+ const T=256,ZMIN=8,ZMAX=19,NAT=17,BOX={la:[-14.3,-12.4],lo:[-40.8,-38.8]};
  let el=null,S0=null;
  const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const wx=(lon,z)=>(lon+180)/360*Math.pow(2,z)*T;
@@ -1270,12 +1416,13 @@ const SAT=(()=>{
   }
   finally{resolving=false}}
  function view(){const r=el.querySelector('.satv').getBoundingClientRect();return{w:r.width||800,h:r.height||400}}
- function render(){if(!S0||!el)return;const v=view(),{z,lat,lon}=S0,cx=wx(lon,z),cy=wy(lat,z),x0=cx-v.w/2,y0=cy-v.h/2,n=Math.pow(2,z);
+ function render(){if(!S0||!el)return;const v=view(),{z,lat,lon}=S0,cx=wx(lon,z),cy=wy(lat,z),x0=cx-v.w/2,y0=cy-v.h/2,zt=Math.min(z,NAT),u=Math.pow(2,z-zt),n=Math.pow(2,zt),TS=T*u;
   const L=el.querySelector('.satt'),M=el.querySelector('.satm2');S0.tx=x0;S0.ty=y0;
-  const need=new Set();for(let tx=Math.floor(x0/T);tx<=Math.floor((x0+v.w)/T);tx++)for(let ty=Math.floor(y0/T);ty<=Math.floor((y0+v.h)/T);ty++){if(ty<0||ty>=n)continue;const X=((tx%n)+n)%n,k=z+'/'+X+'/'+ty+'@'+tx;need.add(k);
-    let im=S0.tiles.get(k);if(!im){im=new Image();im.alt='';im.draggable=false;im.className='sati';im.dataset.k=k;im.onload=()=>{if(!S0)return;S0.ok++;im.classList.add('on');if(S0.timer){clearTimeout(S0.timer);S0.timer=null}};im.onerror=()=>{if(!S0)return;S0.bad++;if(S0.ok===0&&S0.bad>=3)fail()};im.src=SAT_TILE.replace('{z}',z).replace('{x}',X).replace('{y}',ty);L.appendChild(im);S0.tiles.set(k,im)}
-    im.style.transform='translate('+Math.round(tx*T-x0)+'px,'+Math.round(ty*T-y0)+'px)'}
+  const need=new Set();for(let tx=Math.floor(x0/TS);tx<=Math.floor((x0+v.w)/TS);tx++)for(let ty=Math.floor(y0/TS);ty<=Math.floor((y0+v.h)/TS);ty++){if(ty<0||ty>=n)continue;const X=((tx%n)+n)%n,k=zt+'/'+X+'/'+ty+'@'+tx;need.add(k);
+    let im=S0.tiles.get(k);if(!im){im=new Image();im.alt='';im.draggable=false;im.className='sati';im.dataset.k=k;im.onload=()=>{if(!S0)return;S0.ok++;im.classList.add('on');if(S0.timer){clearTimeout(S0.timer);S0.timer=null}};im.onerror=()=>{if(!S0)return;S0.bad++;if(S0.ok===0&&S0.bad>=3)fail()};im.src=SAT_TILE.replace('{z}',zt).replace('{x}',X).replace('{y}',ty);L.appendChild(im);S0.tiles.set(k,im)}
+    im.style.transformOrigin='0 0';im.style.transform='translate('+Math.round(tx*TS-x0)+'px,'+Math.round(ty*TS-y0)+'px) scale('+u+')'}
   for(const [k,im] of S0.tiles)if(!need.has(k)){im.remove();S0.tiles.delete(k)}
+  const nt=el.querySelector('#satN');if(nt)nt.textContent=z>NAT?'Ampliação digital: acima do nível '+NAT+' a imagem é ampliada, sem mais detalhe real.':'';
   M.innerHTML=S0.names.filter(nm=>pos[nm]).map(nm=>{const [la,lo]=pos[nm],px=Math.round(wx(lo,z)-x0),py=Math.round(wy(la,z)-y0);if(px<-40||py<-40||px>v.w+40||py>v.h+40)return'';const k=S0.counts.get(nm)||0,aprox=!SAT_LL[nm];
    return`<button class="satp ${k?'has':''}" style="left:${px}px;top:${py}px" tabindex="0" aria-label="${esc2(nm)}: ${k} atendimento(s). Abrir" title="${esc2(nm)}: ${k} atendimento(s)${aprox?' · posição obtida por geocodificação':''}" onclick="CK.city('${nm.replace(/'/g,"\\'")}')"><i>${k||''}</i><span>${esc2(nm)}</span></button>`}).join('');
   const sem=S0.names.filter(nm=>!pos[nm]),ch=el.querySelector('.cchips');if(ch)ch.innerHTML=sem.map(nm=>`<button class="cchip" onclick="CK.city('${nm.replace(/'/g,"\\'")}')">${esc2(nm)}${S0.counts.get(nm)?' <b>'+S0.counts.get(nm)+'</b>':''}</button>`).join('')+(sem.length?'':''),ch&&(ch.style.display=sem.length?'flex':'none')}
@@ -1347,7 +1494,7 @@ const CK=(()=>{
   <div class="bi" data-tip="Os dados ficam no aparelho; não há servidor de sincronização"><small>Sincronização</small><b id="bSync" class="mono">Local</b></div>
   <div class="bi" data-tip="Permissão de GPS do navegador (leitura; o mapa não usa o GPS)"><small>GPS</small><b id="bGps" class="mono">—</b></div>
   <div class="bi"><small>Alertas</small><b id="bAl" class="mono">0</b></div>
-  <div class="seg" role="group" aria-label="Modo de visualização"><button data-m="full" onclick="CK.mode('full')">Completo</button><button data-m="map" onclick="CK.mode('map')">Mapa</button><button data-m="diag" onclick="CK.mode('diag')">Diagnóstico</button><button id="fxb" onclick="CK.fx()" data-tip="Reduz animações e efeitos">Efeitos</button></div>
+  <div class="seg" role="group" aria-label="Modo de visualização"><button data-m="full" onclick="CK.mode('full')">Completo</button><button data-m="map" onclick="CK.mode('map')">Mapa</button><button data-m="diag" onclick="CK.mode('diag')">Diagnóstico</button></div>
  </section>
  <section class="ckgrid">
   ${pn('pOs','os','Ordem de serviço atual',tag('real'),'<div id="osBody"></div>')}
@@ -1369,9 +1516,8 @@ const CK=(()=>{
   <ol class="osst ${idx===6?'canc':''}">${steps}</ol>${idx===6?'<div class="gst gbad">OS cancelada</div>':''}
   <div class="osg">${k('Cliente',esc(c.cliente.nome)+' <small>#'+esc(c.cliente.id)+'</small>')}${k('Endereço',esc([c.cliente.endereco,c.cliente.bairro,c.cliente.cidade].filter(Boolean).join(' · ')||'—'))}${k('Tipo de serviço',esc(c.tipo||'—'))}${k('Prioridade','—','Campo não existe no cadastro atual')}${k('Horário agendado',fdata(c.data)+' '+esc(c.hora))}${k('Tempo',elapsed(c))}</div>
   <div class="next"><small>Próxima atividade</small>${n?`<b>${R.code(n)} · ${esc(n.cliente.nome)}</b><span class="mono">${fdata(n.data)} ${esc(n.hora)}</span>`:'<b>—</b>'}</div>
-  <div class="row"><button class="btn pri" onclick="A.abrir('${c.id}')">Abrir atendimento</button><button class="btn" onclick="CK.simOS()" data-tip="Animação ilustrativa dos 7 estados; não altera nenhuma OS">▶ Simular estados (demo)</button></div><div id="osSim"></div>
+  <div class="row"><button class="btn pri" onclick="A.abrir('${c.id}')">Abrir atendimento</button></div>
   <ul class="upc">${P.list.slice(1,5).map(a=>`<li onclick="A.abrir('${a.id}')"><span class="mono">${fdata(a.data).slice(0,5)} ${esc(a.hora)}</span><b>${esc(a.cliente.nome)}</b><span class="badge sm" style="--c:${STC[a.status]}">${a.status}</span></li>`).join('')}</ul>`}
- function simOS(){const box=$e('osSim');if(!box)return;let i=0;clearInterval(st.simT);const draw=()=>{box.innerHTML=`<div class="simh">${tag('demo')} Ciclo ilustrativo (não altera a OS)</div><div class="simr">${OSST.slice(0,6).map((n,k)=>`<span class="${k<i?'d':k===i?'n':''}">${n}</span>`).join('')}</div>`};draw();st.simT=setInterval(()=>{i++;draw();if(i>5){clearInterval(st.simT)}},low()?900:1100);st.timers.push(st.simT)}
  const drawCal=()=>{const t=new Date(),m=st.cal||(st.cal=new Date(t.getFullYear(),t.getMonth(),1)),y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate(),days=new Set(R.mine().map(a=>a.data)),mn=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];let c='';for(let i=0;i<first;i++)c+='<i></i>';
   for(let d=1;d<=dim;d++){const k=y+'-'+pad(mo+1)+'-'+pad(d),n=R.mine().filter(a=>a.data===k).length;c+=`<button class="${k===hoje()?'td':''}${n?' has':''}" onclick="CK.day('${k}')" ${n?`data-tip="${n} atendimento(s)"`:''}>${d}</button>`}
   $e('cal').innerHTML=`<div class="calh"><button onclick="CK.cm(-1)" aria-label="Mês anterior">‹</button><b>${mn[mo]} ${y}</b><button onclick="CK.cm(1)" aria-label="Próximo mês">›</button></div><div class="calw"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div><div class="calg">${c}</div>`};
@@ -1381,10 +1527,10 @@ const CK=(()=>{
  /* ---------- gráficos ---------- */
  function cvs(c){const d=Math.min(devicePixelRatio||1,low()?1:2),w=c.clientWidth,h=+c.getAttribute('height');if(!w)return null;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return{x,w,h}}
  const GR={donut(c,v,p){const g=cvs(c);if(!g)return;const{x,w,h}=g,r=Math.min(w,h)/2-8,cx=w/2,cy=h/2,t=v.reduce((s,a)=>s+a[0],0)||1;let a0=-Math.PI/2;x.lineWidth=13;x.lineCap='butt';x.strokeStyle='rgba(120,160,220,.15)';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
-   for(const[n,col]of v){const a=n/t*Math.PI*2*p;if(n>0){x.strokeStyle=col;x.shadowColor=col;x.shadowBlur=8;x.beginPath();x.arc(cx,cy,r,a0,a0+a);x.stroke();x.shadowBlur=0}a0+=a}x.fillStyle='#e6eefc';x.font='700 20px ui-monospace,monospace';x.textAlign='center';x.fillText(Math.round(v[0][0]/t*100*p)+'%',cx,cy+3);x.fillStyle='#8da2c4';x.font='10px system-ui';x.fillText('concluídas',cx,cy+17)},
-  bars(c,L,V,p,col){const g=cvs(c);if(!g)return;const{x,w,h}=g,mx=Math.max(1,...V),bw=(w-10)/V.length;x.font='9px system-ui';x.textAlign='center';V.forEach((v,i)=>{const bh=(h-24)*v/mx*p,bx=6+i*bw;const gr=x.createLinearGradient(0,h-16-bh,0,h-16);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(47,123,255,.25)');x.fillStyle=gr;x.fillRect(bx+bw*.18,h-16-bh,bw*.64,bh);if(V.length<=10||i%5===0){x.fillStyle='#8da2c4';x.fillText(L[i],bx+bw/2,h-4)}if(v&&p>.9&&V.length<=10){x.fillStyle='#e6eefc';x.fillText(v,bx+bw/2,h-20-bh)}})},
-  line(c,L,V,p){const g=cvs(c);if(!g)return;const{x,w,h}=g,mx=Math.max(1,...V),pt=i=>[8+i*(w-16)/Math.max(1,V.length-1),h-18-(h-30)*V[i]/mx*p];x.strokeStyle='#27e1ff';x.lineWidth=2;x.shadowColor='#27e1ff';x.shadowBlur=8;x.beginPath();V.forEach((v,i)=>{const q=pt(i);i?x.lineTo(...q):x.moveTo(...q)});x.stroke();x.shadowBlur=0;
-   const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(39,225,255,.28)');gr.addColorStop(1,'rgba(39,225,255,0)');x.fillStyle=gr;x.lineTo(pt(V.length-1)[0],h-18);x.lineTo(pt(0)[0],h-18);x.fill();x.fillStyle='#8da2c4';x.font='9px system-ui';x.textAlign='center';[0,Math.floor(V.length/2),V.length-1].forEach(i=>x.fillText(L[i],pt(i)[0],h-4))}};
+   for(const[n,col]of v){const a=n/t*Math.PI*2*p;if(n>0){x.strokeStyle=col;x.shadowColor=col;x.shadowBlur=8;x.beginPath();x.arc(cx,cy,r,a0,a0+a);x.stroke();x.shadowBlur=0}a0+=a}x.fillStyle=TX();x.font='700 20px ui-monospace,monospace';x.textAlign='center';x.fillText(Math.round(v[0][0]/t*100*p)+'%',cx,cy+3);x.fillStyle=MU();x.font='10px system-ui';x.fillText('concluídas',cx,cy+17)},
+  bars(c,L,V,p,col){const g=cvs(c);if(!g)return;const{x,w,h}=g,mx=Math.max(1,...V),bw=(w-10)/V.length;x.font='9px system-ui';x.textAlign='center';V.forEach((v,i)=>{const bh=(h-24)*v/mx*p,bx=6+i*bw;const gr=x.createLinearGradient(0,h-16-bh,0,h-16);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(47,123,255,.25)');x.fillStyle=gr;x.fillRect(bx+bw*.18,h-16-bh,bw*.64,bh);if(V.length<=10||i%5===0){x.fillStyle=MU();x.fillText(L[i],bx+bw/2,h-4)}if(v&&p>.9&&V.length<=10){x.fillStyle=TX();x.fillText(v,bx+bw/2,h-20-bh)}})},
+  line(c,L,V,p){const g=cvs(c);if(!g)return;const{x,w,h}=g,mx=Math.max(1,...V),pt=i=>[8+i*(w-16)/Math.max(1,V.length-1),h-18-(h-30)*V[i]/mx*p];x.strokeStyle=claro()?'#0b6fa8':'#27e1ff';x.lineWidth=2;x.shadowColor='#27e1ff';x.shadowBlur=8;x.beginPath();V.forEach((v,i)=>{const q=pt(i);i?x.lineTo(...q):x.moveTo(...q)});x.stroke();x.shadowBlur=0;
+   const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(39,225,255,.28)');gr.addColorStop(1,'rgba(39,225,255,0)');x.fillStyle=gr;x.lineTo(pt(V.length-1)[0],h-18);x.lineTo(pt(0)[0],h-18);x.fill();x.fillStyle=MU();x.font='9px system-ui';x.textAlign='center';[0,Math.floor(V.length/2),V.length-1].forEach(i=>x.fillText(L[i],pt(i)[0],h-4))}};
  function anim(key,sig,fn){const same=st.sig[key]===sig;st.sig[key]=sig;if(same||low()){fn(1);return}const id=++st.seq;st.anim[key]=id;const t0=performance.now(),step=t=>{if(st.anim[key]!==id||!st.on)return;const p=Math.min(1,(t-t0)/850);fn(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
  function drawProd(){const D=R.days(st.days),cnt=R.counts(),rate=cnt.total-cnt.canc>0?cnt.done/(cnt.total-cnt.canc):0,L=D.map(d=>d.lab),conc=D.map(d=>d.conc),tot=D.map(d=>d.tot),avg=D.reduce((s,d)=>s+d.conc,0)/D.length;
   $e('pK').innerHTML=[['Concluídas',cnt.done,'real','ok'],['Pendentes',cnt.pend,'real','warn'],['Taxa de conclusão',(rate*100).toFixed(0)+'%','real',''],['Produtividade diária',avg.toFixed(1).replace('.',',')+'/dia','real',''],['Tempo médio por atendimento','42 min','demo',''],['Tempo de deslocamento','18 min','demo',''],['Eficiência operacional','87%','demo',''],['Índice de retrabalho','6%','demo','']].map(([a,b,k,c])=>`<div class="k ${k}"><small>${a} ${tag(k)}</small><b class="mono ${c}">${b}</b></div>`).join('');
@@ -1393,13 +1539,14 @@ const CK=(()=>{
   const lab={AUDITORIA_SALVA:'Atendimento salvo',LOGIN:'Acesso ao sistema',IMPORTACAO:'Importação de arquivo',EXPORT_XLSX:'Exportação Excel',EXPORT_PDF:'Exportação PDF',AUDITORIA_EXCLUIDA:'Atendimento excluído',SENHA_ALTERADA:'Senha alterada',BACKUP:'Backup gerado'};
   $e('pH').innerHTML='<small>Histórico de atividades '+tag('real')+'</small>'+(st.logs.slice(0,5).map(l=>`<div><span class="mono">${fdh(l.ts)}</span> ${esc(lab[l.acao]||l.acao)}</div>`).join('')||'<div class="mut">Sem registros.</div>')}
  /* ---------- saúde (demo) ---------- */
- const sc=s=>s>=85?'#2ee59d':s>=68?'#ffc83d':'#ff4d5e';
+ const claro=()=>document.documentElement.dataset.theme==='light',MU=()=>claro()?'#44536f':'#8da2c4',TX=()=>claro()?'#0f1b33':'#e6eefc',sc=s=>claro()?(s>=85?'#15803d':s>=68?'#b45309':'#b91c1c'):(s>=85?'#2ee59d':s>=68?'#ffc83d':'#ff4d5e');
  function spark(c,h,col){const g=cvs(c);if(!g)return;const{x,w,h:H}=g;x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();h.forEach((v,i)=>{const px=i*(w/(h.length-1)),py=H-2-(H-4)*(v-40)/60;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
  function drawHealth(){const sco=DEMO.score();$e('hRing').setAttribute('stroke-dasharray',sco+' 100');$e('hRing').style.stroke=sc(sco);const hs=$e('hScore');hs.textContent=sco;hs.style.color=sc(sco);
   document.querySelectorAll('.hc').forEach(b=>{const c=DEMO.COMP.find(x=>x.id===b.dataset.id),s=DEMO.status(c.score);b.dataset.st=s;b.querySelector('.stat').className='stat '+s;b.querySelector('.stat').textContent=DEMO.STL[s];b.querySelector('.atn').style.display=s==='ok'?'none':'flex';spark(b.querySelector('canvas'),c.hist,sc(c.score))});if(st.sel)drawDrawer(true)}
- function openDrawer(id){st.sel=id;st.diag=null;const d=$e('drawer');d.classList.add('on');d.setAttribute('aria-hidden','false');drawDrawer(false)}
+ function closeVis(){st.sel=null;const d=$e('drawer');if(d){d.classList.remove('on');d.setAttribute('aria-hidden','true')}}
+ function openDrawer(id){const novo=!st.sel;st.sel=id;st.diag=null;const d=$e('drawer');if(novo&&!st.bk){st.bk=()=>{st.bk=null;closeVis()};BK.push(st.bk)}d.classList.add('on');d.setAttribute('aria-hidden','false');drawDrawer(false)}
  function drawDrawer(live){const c=DEMO.COMP.find(x=>x.id===st.sel);if(!c)return;const d=$e('drawer'),s=DEMO.status(c.score);
-  if(!live||!$e('dch')){d.innerHTML=`<header><div><small>${tag('demo')} ${DEMO.FLAG}</small><h3>${c.nome}</h3></div><button class="cb" onclick="CK.close()" aria-label="Fechar painel">✕</button></header><div class="dill"><svg viewBox="0 0 48 48" class="ic ic-${c.id} big" id="dIc">${IC[c.id]}</svg><div><span class="stat ${s}" id="dSt"></span><div class="stabx">Estabilidade <b class="mono" id="dStab"></b></div></div></div><div class="dind" id="dInd"></div><small class="mut">Últimos 60 segundos (simulado, tempo real)</small><canvas id="dch" height="150"></canvas><button class="btn pri big" id="dGo" onclick="CK.diag()">▶ Executar diagnóstico (simulação)</button><div id="dProg"></div><p class="mut note">Simulação visual: nenhum teste de rede, comando em equipamento ou requisição é executado.</p>`}
+  if(!live||!$e('dch')){d.innerHTML=`<button class="btn voltar" onclick="CK.close()">← Voltar</button><header><div><small>${tag('demo')} ${DEMO.FLAG}</small><h3>${c.nome}</h3></div><button class="cb" onclick="CK.close()" aria-label="Fechar painel">✕</button></header><div class="dill"><svg viewBox="0 0 48 48" class="ic ic-${c.id} big" id="dIc">${IC[c.id]}</svg><div><span class="stat ${s}" id="dSt"></span><div class="stabx">Estabilidade <b class="mono" id="dStab"></b></div></div></div><div class="dind" id="dInd"></div><small class="mut">Últimos 60 segundos (simulado, tempo real)</small><canvas id="dch" height="150"></canvas><button class="btn pri big" id="dGo" onclick="CK.diag()">▶ Executar diagnóstico (simulação)</button><div id="dProg"></div><p class="mut note">Simulação visual: nenhum teste de rede, comando em equipamento ou requisição é executado.</p>`}
   $e('dSt').className='stat '+s;$e('dSt').textContent=DEMO.STL[s]+' · '+Math.round(c.score);$e('dStab').textContent=DEMO.stab(c);
   $e('dInd').innerHTML=c.ind.map((i,k)=>`<div><small>${i[0]}</small><b class="mono">${c.vals[k].toFixed(i[4])} <em>${i[1]}</em></b></div>`).join('');
   const g=cvs($e('dch'));if(g){const{x,w,h}=g;x.strokeStyle='rgba(120,160,220,.12)';x.lineWidth=1;for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,h*i/4);x.lineTo(w,h*i/4);x.stroke()}
@@ -1459,12 +1606,11 @@ const CK=(()=>{
  const api={
   render(){const crashed=!st.on&&lsGet('cristal_crash')==='1';if(crashed)lsSet('cristal_fx','low');api.stop();st._vs=null;st._lt=0;$('#view').innerHTML=skeleton();st.on=true;document.documentElement.classList.toggle('lowfx',low());
       document.querySelectorAll('.seg button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===(b.closest('.seg').querySelector('[data-k=city]')?st.mapKind:(st.view2d?'2d':'3d'))));
-   $e('fxb').classList.toggle('on',low());$e('osBody').innerHTML=osBody();drawCal();drawInfo();drawNotif();drawProd();drawHealth();drawAmb();tickClock();drawBar();mountMap();api.kind(st.mapKind,true);start();refreshReal();welcome();if(crashed)setTimeout(()=>{const le=SAFE.last();toast('O app fechou logo após abrir da última vez. Modo leve ativado (botão Efeitos muda).'+(le?' Último erro: '+le.msg:''),9000)},900);addEventListener('resize',api._rs=()=>{st.on&&(drawProd(),drawHealth())})},
-  stop(){if(st.on)lsSet('cristal_crash',null);SAT.unmount();st.on=false;st.timers.forEach(t=>{clearInterval(t);clearTimeout(t)});st.timers=[];if(st.map){st.map.stop();st.map=null}st.anim={};st.sel=null;st.diag=null;removeEventListener('resize',api._rs||(()=>{}))},
+  $e('osBody').innerHTML=osBody();drawCal();drawInfo();drawNotif();drawProd();drawHealth();drawAmb();tickClock();drawBar();mountMap();api.kind(st.mapKind,true);start();refreshReal();welcome();if(crashed)setTimeout(()=>{const le=SAFE.last();toast('O app fechou logo após abrir da última vez. Modo leve ativado (botão Efeitos muda).'+(le?' Último erro: '+le.msg:''),9000)},900);addEventListener('resize',api._rs=()=>{st.on&&(drawProd(),drawHealth())})},
+  stop(){if(st.on)lsSet('cristal_crash',null);SAT.unmount();st.on=false;st.timers.forEach(t=>{clearInterval(t);clearTimeout(t)});st.timers=[];if(st.map){st.map.stop();st.map=null}st.anim={};if(st.bk){const b=st.bk;st.bk=null;BK.pop(b)}st.sel=null;st.diag=null;removeEventListener('resize',api._rs||(()=>{}))},
   toggle(id){st.col[id]=!st.col[id];$e(id).classList.toggle('col',!!st.col[id]);setTimeout(()=>{st.map&&st.map.resize();drawProd()},50)},
   mode(m){st.mode=m;$e('ck').dataset.mode=m;document.querySelectorAll('.seg button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));setTimeout(()=>{drawProd();drawHealth()},60)},
   fx0(){document.documentElement.classList.toggle('lowfx',low())},
-  fx(){lsSet('cristal_fx',low()?'normal':'low');api.render()},
   view(v){st.view2d=v==='2d';st.map&&st.map.setMode(v);document.querySelectorAll('.mtool .seg:first-child button').forEach(b=>b.classList.toggle('on',b.dataset.k===v));$e('mTilt').disabled=v==='2d'},
   kind(k,init){st.mapKind=k;document.querySelectorAll('.mtool .seg:nth-child(2) button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));document.querySelectorAll('.mtool .seg:first-child button').forEach(b=>b.classList.toggle('on',b.dataset.k===(st.view2d?'2d':'3d')));$e('valeBox').style.display=k==='vale'?'block':'none';if(k==='vale')drawVale()},
   city(nome){const L=R.mine().filter(a=>a.cliente.cidade===nome).sort((x,y)=>R.when(x)-R.when(y));
@@ -1474,7 +1620,7 @@ const CK=(()=>{
    <div class="gml">${L.length?L.map(a=>`<div class="gmi"><div><b>${esc(a.cliente.nome||'—')}</b> <span class="badge" style="--c:${STC[a.status]}">${esc(a.status)}</span><br><small>${R.code(a)} · ${fdata(a.data)} ${esc(a.hora||'')}</small><br><small>${esc([a.cliente.endereco,a.cliente.bairro].filter(Boolean).join(' · ')||'Endereço não informado')}</small></div><button class="btn pri" onclick="GM.open('${a.id}',()=>CK.city('${nome.replace(/'/g,"\\'")}'))" aria-label="Ver local no mapa">🔍 Local</button></div>`).join(''):'<div class="empty">Nenhum atendimento seu nesta cidade.</div>'}</div>`,'gmbox')},
   mapsrc(k){st.mapSrc=k;st.mapNote='';if(k==='sat'&&!navigator.onLine){st.mapSrc='esq';st.mapNote='Sem internet: mapa de satélite indisponível. Exibindo o mapa esquemático.'}if(st.mapSrc==='esq')SAT.unmount();drawVale()},
   tilt(v){st.map&&st.map.tilt(v*Math.PI/180)},zoom(f){if(st.mapSrc==='sat'){SAT.zoom(f<1?1:-1);return}st.vz=Math.min(3,Math.max(1,st.vz/f));const s=document.querySelector('#valeBox svg');if(s)s.style.transform='scale('+st.vz+')'},north(){st.map&&st.map.north()},
-  open:openDrawer,close(){st.sel=null;const d=$e('drawer');d.classList.remove('on');d.setAttribute('aria-hidden','true')},diag,simOS,days(n){st.days=n;drawProd()},
+  open:openDrawer,close(){const b=st.bk;st.bk=null;closeVis();b&&BK.pop(b)},diag,days(n){st.days=n;drawProd()},
   cm(d){const m=st.cal;st.cal=new Date(m.getFullYear(),m.getMonth()+d,1);drawCal()},day(k){S.f.de=S.f.ate=k;A.go('list')}};
  api.IC=IC;api.SHORT=SHORT;
  return api})();
@@ -1496,7 +1642,7 @@ const A={
   const av=[];if(a.status==='Concluído'){const g=gpsEval(a);if(!a.gps)av.push('sem localização GPS');else if(g.status==='FORA_DO_RAIO')av.push('GPS fora do endereço');if(!a.ass.TECNICO)av.push('sem assinatura do técnico');if(!(a.nFotos>0))av.push('sem fotos')}
   clearTimeout(saveT);a.rascunho=false;a.versao++;a.atualizado=iso();await persistAud(a);await logA('AUDITORIA_SALVA','auditoria',a.id,{status:a.status});S.dirty=S.touched=false;toast(av.length?'Salvo, mas atenção: '+av.join('; ')+'.':'Atendimento salvo.',av.length?6000:3200);await A.voltar(true)},
  async excluir(){if(!await ask('Excluir este atendimento, com fotos e assinaturas? Esta ação não pode ser desfeita.','Excluir',true))return;const id=S.draft.id;
-  for(const s of['foto','ass','audio'])for(const r of await IDB.byAud(s,id))await IDB.del(s,r.id);await IDB.del('aud',id);S.aud=S.aud.filter(x=>x.id!==id);await logA('AUDITORIA_EXCLUIDA','auditoria',id);S.draft.rascunho=true;S.touched=false;toast('Atendimento excluído.');A.voltar(true)},
+  for(const s of['foto','ass','audio','video'])for(const r of await IDB.byAud(s,id))await IDB.del(s,r.id);await IDB.del('aud',id);S.aud=S.aud.filter(x=>x.id!==id);await logA('AUDITORIA_EXCLUIDA','auditoria',id);S.draft.rascunho=true;S.touched=false;toast('Atendimento excluído.');A.voltar(true)},
  tab(t){S.tab=t;renderEditor()},
  set(path,v){setp(S.draft,path,v);S.dirty=S.touched=true;if(S.draft.rascunho)queueSave();if(path==='status')renderEditor()},
  idChange(v){const id=String(v).trim();if(!id)return;const p=S.aud.find(x=>x.id!==S.draft.id&&x.cliente.id===id&&x.cliente.nome!=='ANONIMIZADO'),c=S.draft.cliente;if(!p)return;let n=0;for(const k of['nome','cidade','bairro','endereco','telefone','lat','lon'])if((c[k]===''||c[k]==null)&&p.cliente[k]!==''&&p.cliente[k]!=null){c[k]=p.cliente[k];n++}if(n){S.dirty=S.touched=true;if(S.draft.rascunho)queueSave();renderEditor();toast('Dados do cliente preenchidos a partir de atendimento anterior.')}},
@@ -1507,7 +1653,7 @@ const A={
  tObs(i,m){const t=S.draft.tentativas[i];t.obs=t.obs?t.obs+'; '+m:m;A.set('tentQtd',S.draft.tentQtd);renderEditor()},
  tObsSet(i,v){S.draft.tentativas[i].obs=v;S.dirty=S.touched=true;if(S.draft.rascunho)queueSave()},
  pick(path,v){A.set(path,getp(S.draft,path)===v?'':v);renderEditor()},
- scan:scanCode,voz:(i,p)=>AUD.ditar(i,p),audio:()=>AUD.open(),
+ scan:scanCode,voz:(i,p)=>AUD.ditar(i,p),audio:()=>AUD.open(),video:()=>VID.open(),wappVideos:()=>WAPP.videos(),
  fotos(el,o){const f=[...el.files];el.value='';addPhotos(f,o)},
  verFoto(id){const p=S.photos.find(x=>x.id===id);if(!p)return;modal(`<img src="${p.url}" class="bigimg" alt="Evidência"><p class="mut">${fdh(p.m.ts)} · ${p.m.origem}${p.m.lat!=null?` · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${p.m.lat},${p.m.lon}">📍 ${p.m.lat.toFixed(5)}, ${p.m.lon.toFixed(5)}</a>`:' · sem coordenadas'} · ${(p.m.size/1024).toFixed(0)} KB (${p.m.w}×${p.m.h})</p><div class="row"><button class="btn" onclick="closeModal()">Fechar</button>${ro()?'':`<button class="btn danger" onclick="A.delFoto('${id}')">Excluir foto</button>`}</div>`)},
  async delFoto(id){await IDB.del('foto',id);const p=S.photos.find(x=>x.id===id);if(p)URL.revokeObjectURL(p.url);S.photos=S.photos.filter(x=>x.id!==id);S.draft.nFotos=S.photos.length;S.dirty=S.touched=true;queueSave();closeModal();renderEditor()},
@@ -1519,7 +1665,7 @@ const A={
  gpsRef(){const g=$('#gst'),s=gpsEval(S.draft);if(g){g.className='gst '+s.cls;g.textContent=s.txt}},
  async geo(){const k=S.cfg.gkey;if(!k)return toast('Configure a chave da API do Google em Admin → Configurações.');if(!navigator.onLine)return toast('Sem internet no momento.');const c=S.draft.cliente,q=[c.endereco,c.bairro,c.cidade,'Brasil'].filter(Boolean).join(', ');if(!c.cidade)return toast('Informe ao menos a cidade.');
   try{const r=await fetch('https://maps.googleapis.com/maps/api/geocode/json?address='+encodeURIComponent(q)+'&key='+encodeURIComponent(k)),j=await r.json();if(j.status!=='OK')throw new Error(j.status);const l=j.results[0].geometry.location;c.lat=l.lat;c.lon=l.lng;S.dirty=S.touched=true;if(S.draft.rascunho)queueSave();renderEditor();toast('Coordenadas do endereço obtidas.')}catch(e){toast('Geocodificação falhou: '+e.message)}},
- wapp:()=>WAPP.enviar(),wappFotos:()=>WAPP.fotos(),
+ wapp:()=>WAPP.tudo(),wappFotos:()=>WAPP.fotos(),
  menu(){modal(`<h3>${esc(S.user.nome)}</h3><p class="mut">${perfilNome[S.user.perfil]} · ${esc(S.user.username)}</p><div class="col"><button class="btn big" onclick="A.senha()">🔑 Alterar senha</button><button class="btn big" onclick="A.priv()">🔒 Privacidade e dados</button><button class="btn big danger" onclick="closeModal();logout()">Sair</button><button class="btn" onclick="closeModal()">Fechar</button></div>`)},
  priv(){modal(`<h3>Privacidade e segurança</h3><p>Os dados deste aplicativo ficam <b>apenas neste aparelho</b>, no armazenamento do navegador, criptografados com AES-256-GCM. A chave é protegida pela senha de cada usuário (PBKDF2, ${ITER.toLocaleString('pt-BR')} iterações).</p><p>Tratamos nome, telefone, endereço, localização, fotos e assinaturas do cliente apenas para a execução e auditoria do serviço (LGPD, art. 7º). Solicitações de titulares são atendidas pelo administrador (Admin → LGPD).</p><p class="mut">Se esquecer sua senha, peça redefinição ao administrador. Sem a senha ou o código de recuperação, os dados não podem ser lidos.</p><button class="btn big" onclick="closeModal()">Entendi</button>`)},
  senha(force){modal(`<h3>${force?'Defina uma nova senha':'Alterar senha'}</h3>${force?'<p class="mut">Sua senha é temporária. Crie uma senha pessoal para continuar.</p>':''}<label>Senha atual<input id="pC" type="password" autocomplete="current-password"></label><label>Nova senha (mín. 10, letras e números)<input id="pN" type="password" autocomplete="new-password"></label><label>Confirmar<input id="pN2" type="password" autocomplete="new-password"></label><div class="err" id="pE"></div><div class="row">${force?'':'<button class="btn" onclick="closeModal()">Cancelar</button>'}<button class="btn pri" onclick="A.senhaOk()">Salvar</button></div>`);if(force)$('.mbk').dataset.lock=1},
@@ -1547,16 +1693,16 @@ const A={
  async cDel(n){if(S.aud.some(a=>a.cliente.cidade===n))return toast('Há atendimentos nesta cidade; não é possível remover.');if(S.cfg.cidades.length<2)return toast('Mantenha ao menos uma cidade.');S.cfg.cidades=S.cfg.cidades.filter(c=>c!==n);await saveCfg();await logA('CIDADE_REMOVIDA','cidade',n);admTab()},
  async cfgSave(){const n=(id,lo,hi)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=lo&&v<=hi?v:null},t=n('#cTo',1,120),r=n('#cRa',10,2000),p=n('#cPx',640,4000),q=n('#cQ',30,95);if([t,r,p,q].some(x=>x===null))return toast('Valores fora dos limites permitidos.');
   Object.assign(S.cfg,{timeout:t,raio:r,fotoPx:p,fotoQ:q,carimbo:$('#cCa').checked,gkey:$('#cGk').value.trim(),wapp:$('#cWa').value.replace(/\D/g,'')});await saveCfg();S.resetTimer&&S.resetTimer();await logA('CONFIG_ALTERADA','configuracoes');toast('Configurações salvas.')},
- async bkp(){const dump={v:1,app:'cristal-auditoria',ts:iso(),kv:{},st:{}};for(const k of['users','rec','cfg'])dump.kv[k]=await IDB.get('kv',k);for(const s of['aud','foto','ass','imp','log','audio'])dump.st[s]=await IDB.all(s);
+ async bkp(){const dump={v:1,app:'cristal-auditoria',ts:iso(),kv:{},st:{}};for(const k of['users','rec','cfg'])dump.kv[k]=await IDB.get('kv',k);for(const s of['aud','foto','ass','imp','log','audio','video'])dump.st[s]=await IDB.all(s);
   const json=JSON.stringify(dump,(k,v)=>v instanceof Uint8Array?{$b:b64e(v)}:v);await logA('BACKUP','sistema');await entregarArquivo(TE.encode(json),'backup_cotec_auditoria_'+hoje()+'.json','application/json')},
  async rst(el){const f=el.files[0];el.value='';if(!f)return;let d;try{d=JSON.parse(await f.text(),(k,v)=>v&&typeof v==='object'&&typeof v.$b==='string'?b64d(v.$b):v)}catch(e){return toast('Arquivo de backup inválido.')}
   if(d.app!=='cristal-auditoria'||d.v!==1||!Array.isArray(d.kv&&d.kv.users)||!d.kv.cfg||!d.st||!Array.isArray(d.st.aud))return toast('Este arquivo não é um backup válido deste aplicativo.');
   if(!await ask(`Restaurar o backup de ${fdh(d.ts)}? <b>Todos os dados atuais deste aparelho serão substituídos</b> e você precisará entrar novamente.`,'Restaurar',true))return;
-  for(const s of['aud','foto','ass','imp','log','audio'])await IDB.clear(s);for(const k of['users','rec','cfg'])if(d.kv[k])await IDB.put('kv',d.kv[k],k);for(const s of['aud','foto','ass','imp','log','audio'])for(const r of d.st[s]||[])await IDB.put(s,r);
+  for(const s of['aud','foto','ass','imp','log','audio','video'])await IDB.clear(s);for(const k of['users','rec','cfg'])if(d.kv[k])await IDB.put('kv',d.kv[k],k);for(const s of['aud','foto','ass','imp','log','audio','video'])for(const r of d.st[s]||[])await IDB.put(s,r);
   await logout();toast('Backup restaurado. Entre com um usuário do backup.',6000)},
  async anon(){const id=$('#anId').value.trim();if(!id)return toast('Informe o ID do cliente.');const l=S.aud.filter(a=>a.cliente.id===id);if(!l.length)return toast('Nenhum atendimento com este ID.');
   if(!await ask(`Anonimizar o cliente ${esc(id)} em ${l.length} atendimento(s)? Dados pessoais, fotos e assinaturas serão apagados definitivamente.`,'Anonimizar',true))return;
-  for(const a of l){Object.assign(a.cliente,{nome:'ANONIMIZADO',endereco:'',telefone:'',bairro:'',lat:null,lon:null});a.gps=null;a.nFotos=0;a.audios=[];a.nAudio=0;a.ass={};for(const s of['foto','ass','audio'])for(const r of await IDB.byAud(s,a.id))await IDB.del(s,r.id);await persistAud(a)}
+  for(const a of l){Object.assign(a.cliente,{nome:'ANONIMIZADO',endereco:'',telefone:'',bairro:'',lat:null,lon:null});a.gps=null;a.nFotos=0;a.audios=[];a.nAudio=0;a.videos=[];a.nVideo=0;a.ass={};for(const s of['foto','ass','audio','video'])for(const r of await IDB.byAud(s,a.id))await IDB.del(s,r.id);await persistAud(a)}
   await logA('LGPD_ANONIMIZACAO','cliente',id,{atendimentos:l.length});toast('Cliente anonimizado.')},
  wipe(){modal(`<h3>Apagar todos os dados</h3><p>Isto remove <b>permanentemente</b> usuários, atendimentos, fotos e configurações deste aparelho. Gere um backup antes. Digite <b>APAGAR</b> para confirmar.</p><input id="wT" autocapitalize="characters"><div class="row"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn danger" onclick="A.wipeOk()">Apagar tudo</button></div>`)},
  async wipeOk(){if($('#wT').value.trim()!=='APAGAR')return toast('Digite APAGAR para confirmar.');IDB.db.close();await new Promise(r=>{const q=indexedDB.deleteDatabase('cristal_auditoria');q.onsuccess=q.onerror=q.onblocked=r});localStorage.removeItem('cristal_user');location.reload()}};
