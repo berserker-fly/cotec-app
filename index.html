@@ -241,6 +241,9 @@ th{background:#0d1526}:root[data-theme=light] th{background:var(--card)}
 .ndnav{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.ndnav .btn{flex:1;min-width:140px}
 .nds-l.one .nds:not(.cur){display:none}
 .vidv{width:100%;max-height:44vh;border-radius:12px;background:#000;object-fit:cover;margin:6px 0}.vidl .row{margin-top:8px}
+
+.ndrun{position:sticky;bottom:-18px;margin:14px -18px -18px;padding:10px 18px 14px;background:inherit;border-top:1px solid var(--line,#1f2a44);z-index:3;display:flex;flex-direction:column;gap:4px;border-radius:0 0 18px 18px}.ndrun .btn{width:100%}.ndrun small{text-align:center}.ndrun-r{margin-top:12px}.ndrun-r ol.ndac{padding-left:20px}
+.mbox.ndbox .ndrun{background:#0b1220}:root[data-theme=light] .mbox.ndbox .ndrun{background:#fff}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="C.O.T.E.C"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body>
 <div id="auth" class="hide"></div>
 <div id="shell" class="hide"><header class="top"><div class="brand"><i></i><div><b>C.O.T.E.C</b><small>Controle técnico de auditoria de campo</small></div></div><span id="net" class="chip"></span><button class="ibtn w" onclick="A.theme()" aria-label="Alternar modo escuro">◐</button><button class="ibtn w" id="who" onclick="A.menu()"></button></header><main id="view"></main><nav id="nav"></nav></div>
@@ -1285,8 +1288,8 @@ const ND=(()=>{
  /* ---- estado e interface ---- */
  let st=null,openId=null,busy=false;
  const BANDAS=['2,4 GHz','5 GHz','6 GHz','Não sei'],TIPOS=['Rede do cliente (ONT/roteador)','Roteador adicional','Rede de visitantes','Outra'];
- const fresh=()=>({v:1,ts:iso(),rede:null,itens:{},redes:[],sel:-1,conf:false});
- const fromDiag=d=>({v:1,ts:d.ts,rede:d.rede||null,itens:JSON.parse(JSON.stringify(d.itens||{})),redes:JSON.parse(JSON.stringify(d.redes||[])),sel:typeof d.redeSel==='number'?d.redeSel:-1,conf:false});
+ const fresh=()=>({v:1,ts:iso(),rede:null,itens:{},redes:[],sel:-1,conf:false,run:null});
+ const fromDiag=d=>({v:1,ts:d.ts,rede:d.rede||null,itens:JSON.parse(JSON.stringify(d.itens||{})),redes:JSON.parse(JSON.stringify(d.redes||[])),sel:typeof d.redeSel==='number'?d.redeSel:-1,conf:false,run:d.run||null});
  /* redes usadas antes pelo mesmo cliente (sugestão; o técnico confirma) */
  const prevRedes=a=>{if(!a||!a.cliente||!a.cliente.id)return[];const L=S.aud.filter(x=>x.id!==a.id&&x.cliente&&x.cliente.id===a.cliente.id&&x.diag&&Array.isArray(x.diag.redes)&&x.diag.redes.length).sort((x,y)=>String(y.diag.ts).localeCompare(String(x.diag.ts)));return L.length?JSON.parse(JSON.stringify(L[0].diag.redes)):[]};
  /* QR de Wi-Fi: WIFI:T:WPA;S:nome;P:senha;; (só o NOME é aproveitado; a senha é descartada) */
@@ -1308,6 +1311,15 @@ const ND=(()=>{
   <p class="mut note">Medido a partir deste celular até ${r.alvo==='origem'?'o servidor do aplicativo':'um servidor público'} em ${fdh(r.ts)}. O navegador não permite ler a ONU, o IP do roteador nem listar redes Wi-Fi; a velocidade é só uma estimativa (arquivo pequeno).${r.tipo?'':' Este navegador não informa o tipo de conexão.'}</p>`};
  function sumH(){const e=evalAll(st);return`<div class="gst ${e.geral==='ok'?'gok':e.geral==='warn'?'gw':e.geral==='bad'?'gbad':''}"><b>Resultado geral: ${SL[e.geral]}</b>${e.geral==='nd'?'<br><small>Preencha ao menos um item para ver o resultado.</small>':''}</div>
   ${e.ac.length?`<h4>Causa provável e ação <small class="mut">(sugestões; confirme no local)</small></h4><ul class="ndac">${e.ac.map(a=>`<li><b>${esc(a[0])}:</b> ${esc(a[1])}</li>`).join('')}</ul>`:(e.geral==='ok'?'<p class="mut">Nenhuma anomalia nas leituras informadas.</p>':'')}`}
+ function runH(){const r=st.run;if(!r)return'';const e=evalAll(st),tot=STEPS.length,pend=STEPS.filter(x=>e.passos[x.id].st==='nd'),ver=tot-pend.length;
+  const ord=STEPS.filter(x=>e.passos[x.id].ac.length).sort((x,y)=>RK[e.passos[y.id].st]-RK[e.passos[x.id].st]);
+  const cls=e.geral==='ok'?'gok':e.geral==='warn'?'gw':e.geral==='bad'?'gbad':'';
+  const med=r.medido?'Medição da rede: feita'+(st.rede&&st.rede.av?' em "'+esc(st.rede.av.ssid)+'"':''):'Medição da rede: não feita ('+esc(r.pulou||'sem motivo informado')+')'+(st.rede&&!r.medido?'. Usando a medição anterior de '+fdh(st.rede.ts):'');
+  return`<div class="ndrun-r"><div class="gst ${cls}"><b>Diagnóstico executado: ${SL[e.geral]}</b><br><small>${fdh(r.ts)} · ${med} · Itens verificados: ${ver} de ${tot}</small></div>
+  ${e.geral==='nd'?'<p class="mut">Nenhum resultado: meça a rede ou preencha ao menos um item do checklist.</p>':''}
+  ${pend.length?`<p class="mut note"><b>Não verificados:</b> ${pend.map(x=>esc(x.nome)).join(', ')}. O resultado vale só para o que foi informado.</p>`:''}
+  ${ord.length?`<h4>O que fazer primeiro <small class="mut">(sugestões; confirme no local)</small></h4><ol class="ndac">${ord.map(x=>e.passos[x.id].ac.map(a=>`<li><b>${esc(x.nome)} (${SL[e.passos[x.id].st]}):</b> ${esc(a)}</li>`).join('')).join('')}</ol>`:(e.geral==='ok'?'<p class="mut">Nenhuma anomalia nas leituras informadas.</p>':'')}
+  <div class="ndbt"><button class="btn pri" onclick="ND.save()">💾 Salvar no atendimento</button><button class="btn" onclick="ND.copy()">📋 Copiar texto</button><button class="btn" onclick="ND.wapp()">💬 Enviar por WhatsApp</button></div></div>`}
  function redesH(){const cn=navigator.connection||null,tp=cn&&cn.type?({wifi:'Wi-Fi',cellular:'rede móvel (4G/5G)',ethernet:'cabo',bluetooth:'Bluetooth',other:'outra',none:'nenhuma',unknown:'não informada'})[cn.type]||cn.type:null;
   return`<div class="ndrd"><h4>Rede do local que será medida</h4>
   <p class="mut note">O navegador não consegue ler o nome da rede Wi-Fi nem listar as redes ao redor. Cadastre as redes do local (digitando ou lendo o QR Code do Wi-Fi da etiqueta/roteador), escolha qual será medida e confirme que o celular está conectado nela. ${tp?'Conexão atual do celular: <b>'+esc(tp)+'</b>.':'Este navegador não informa se o celular está no Wi-Fi ou na rede móvel.'}</p>
@@ -1316,7 +1328,7 @@ const ND=(()=>{
   <div class="ndbt"><button class="btn" onclick="ND.addRede()">＋ Adicionar rede</button><button class="btn" onclick="ND.qr()">▦ Ler QR do Wi-Fi</button></div></div>
   <label class="chk ndcf"><input type="checkbox" id="ndCf" ${st.conf?'checked':''} onchange="ND.setConf(this.checked)"><span>Estou conectado a <b>${st.sel>=0&&st.redes[st.sel]?esc(st.redes[st.sel].ssid):'(escolha uma rede)'}</b> neste celular</span></label></div>`}
  function refreshRedes(){const e=document.getElementById('ndRedes');if(e)e.innerHTML=redesH()}
- function refresh(){const e=evalAll(st);for(const s of STEPS){const b=document.getElementById('nds-'+s.id);if(b){const r=e.passos[s.id];b.className='stat '+(r.st==='nd'?'':r.st);b.textContent=SL[r.st]}}const m=document.getElementById('ndSum');if(m)m.innerHTML=sumH();const rd=document.getElementById('ndRede');if(rd)rd.innerHTML=redeH()}
+ function refresh(){const e=evalAll(st);for(const s of STEPS){const b=document.getElementById('nds-'+s.id);if(b){const r=e.passos[s.id];b.className='stat '+(r.st==='nd'?'':r.st);b.textContent=SL[r.st]}}const m=document.getElementById('ndSum');if(m)m.innerHTML=sumH();const rd=document.getElementById('ndRede');if(rd)rd.innerHTML=redeH();const rn=document.getElementById('ndRun');if(rn)rn.innerHTML=runH()}
  function opts(){const L=(typeof visible==='function'?visible():S.aud).filter(a=>a.status!=='Cancelado').sort((x,y)=>String(y.data+y.hora).localeCompare(String(x.data+x.hora))).slice(0,80);
   return`<option value="">Sem vínculo (somente consulta, não salva)</option>`+L.map(a=>`<option value="${a.id}" ${a.id===openId?'selected':''}>${osCode(a)} · ${esc(a.cliente.nome||'sem nome')} · ${fdata(a.data)}${a.diag?' · com diagnóstico':''}</option>`).join('')}
  /* navegação por etapa: abre um item por vez, com Voltar e Próximo */
@@ -1329,11 +1341,11 @@ const ND=(()=>{
   <label>Atendimento (O.S.)<select id="ndAud" onchange="ND.link(this.value)">${opts()}</select></label>
   <div id="ndRedes">${redesH()}</div><button class="btn pri big" id="ndId" onclick="ND.medir()">📡 Identificar rede</button><div id="ndRede"></div>
   <h4>Checklist de diagnóstico</h4><div class="nds-l">${STEPS.map(s=>`<div class="nds" id="nd-${s.id}"><button class="ndsh" onclick="ND.tog('${s.id}')" aria-expanded="false">${IC(s.id)}<b>${esc(s.nome)}</b><span id="nds-${s.id}" class="stat">Não medido</span></button><div class="ndb hide" id="ndb-${s.id}">${navH(s.id)}${s.c.map(f=>fieldH(s,f)).join('')}${s.id==='sinal'?`<p class="mut note">Faixas usadas: OK de ${ptn(L.rxOkMin)} a ${ptn(L.rxOkMax)} dBm; atenção de ${ptn(L.rxCrit)} a ${ptn(L.rxOkMin)}; crítico abaixo de ${ptn(L.rxCrit)} ou acima de ${ptn(L.rxOkMax)} dBm.</p>`:''}${s.id==='lat'?`<p class="mut note">A medição do botão Identificar rede entra automaticamente neste item (latência e perda).</p>`:''}${navH(s.id)}</div></div>`).join('')}</div>
-  <div id="ndSum"></div>
-  <div class="ndbt"><button class="btn pri" onclick="ND.save()">💾 Salvar no atendimento</button><button class="btn" onclick="ND.copy()">📋 Copiar texto</button><button class="btn" onclick="ND.wapp()">💬 Enviar por WhatsApp</button><button class="btn" onclick="ND.clear()">Limpar</button>${typeof can!=='undefined'&&can.admin()?'<button class="btn" onclick="ND.lim()">⚙ Limites</button>':''}</div></div>`,'ndbox');
+  <div id="ndSum"></div><div id="ndRun" aria-live="polite"></div>
+  <div class="ndbt"><button class="btn pri" onclick="ND.save()">💾 Salvar no atendimento</button><button class="btn" onclick="ND.copy()">📋 Copiar texto</button><button class="btn" onclick="ND.wapp()">💬 Enviar por WhatsApp</button><button class="btn" onclick="ND.clear()">Limpar</button>${typeof can!=='undefined'&&can.admin()?'<button class="btn" onclick="ND.lim()">⚙ Limites</button>':''}</div><div class="ndrun"><button class="btn pri big" id="ndGo" onclick="ND.run()">▶ Executar diagnóstico</button><small class="mut">Mede a conexão deste celular e analisa o checklist.</small></div></div>`,'ndbox');
   refresh()}
  async function save(){if(!openId)return toast('Escolha o atendimento (O.S.) para salvar.');const a=target(openId);if(!a)return toast('Atendimento não encontrado.');if(!can.edit(a))return toast('Você não tem permissão para alterar este atendimento.');
-  const e=evalAll(st),snap={v:1,ts:iso(),rede:st.rede,redes:JSON.parse(JSON.stringify(st.redes||[])),redeSel:st.sel,itens:JSON.parse(JSON.stringify(st.itens)),res:{geral:e.geral,passos:Object.fromEntries(STEPS.map(s=>[s.id,{st:e.passos[s.id].st,ln:e.passos[s.id].ln,ac:e.passos[s.id].ac}])),ac:e.ac}};
+  const e=evalAll(st),snap={v:1,ts:iso(),rede:st.rede,redes:JSON.parse(JSON.stringify(st.redes||[])),redeSel:st.sel,itens:JSON.parse(JSON.stringify(st.itens)),run:st.run?JSON.parse(JSON.stringify(st.run)):null,res:{geral:e.geral,passos:Object.fromEntries(STEPS.map(s=>[s.id,{st:e.passos[s.id].st,ln:e.passos[s.id].ln,ac:e.passos[s.id].ac}])),ac:e.ac}};
   if(e.geral==='nd'&&!st.rede)return toast('Nada para salvar: preencha algum item ou meça a rede.');
   a.diag=snap;a.atualizado=iso();
   if(S.draft&&S.draft.id===a.id){S.dirty=S.touched=true;if(S.draft.rascunho)queueSave();const i=S.aud.findIndex(x=>x.id===a.id);if(i>=0&&S.aud[i]!==a){S.aud[i].diag=snap}}
@@ -1341,9 +1353,10 @@ const ND=(()=>{
   await logA('DIAGNOSTICO_REDE','auditoria',a.id,{geral:e.geral});toast('Diagnóstico salvo no atendimento '+osCode(a)+'.');
   if(S.view==='edit'&&S.draft&&S.draft.id===a.id&&S.tab==='inf')renderEditor();const o=document.getElementById('ndAud');if(o)o.innerHTML=opts()}
  function txt(a,sep){const d=a&&a.diag;if(!d||!d.res)return'';sep=sep||'\n';const L=[`Resultado geral: ${SL[d.res.geral]} (${fdh(d.ts)})`];
+  if(d.run){const n=STEPS.filter(x=>d.res.passos[x.id]&&d.res.passos[x.id].st!=='nd').length;L.push('Diagnóstico executado em '+fdh(d.run.ts)+': medição da rede '+(d.run.medido?'feita':'não feita'+(d.run.pulou?' ('+d.run.pulou+')':''))+'; itens verificados: '+n+' de '+STEPS.length)}
   if(d.rede)L.push(redeTxt(d.rede));for(const s of STEPS){const p=d.res.passos[s.id];if(p&&p.st!=='nd')L.push(`${s.nome}: ${SL[p.st]}${p.ln.length?' - '+p.ln.join('; '):''}`)}
   if(d.res.ac&&d.res.ac.length){L.push('Causa provável e ação sugerida:');d.res.ac.forEach(x=>L.push('- '+x[0]+': '+x[1]))}return L.join(sep)}
- const curTxt=()=>{const e=evalAll(st);return txt({diag:{ts:st.ts,rede:st.rede,res:{geral:e.geral,passos:Object.fromEntries(STEPS.map(s=>[s.id,{st:e.passos[s.id].st,ln:e.passos[s.id].ln,ac:e.passos[s.id].ac}])),ac:e.ac}}})};
+ const curTxt=()=>{const e=evalAll(st);return txt({diag:{ts:st.ts,rede:st.rede,run:st.run,res:{geral:e.geral,passos:Object.fromEntries(STEPS.map(s=>[s.id,{st:e.passos[s.id].st,ln:e.passos[s.id].ln,ac:e.passos[s.id].ac}])),ac:e.ac}}})};
  return{STEPS,LIM,DEF,evalStep,evalAll,medir,txt,redeTxt,
   open(id){if(!(S.user))return;if(id!==undefined){openId=id||null;const a=target(openId);st=a&&a.diag?fromDiag(a.diag):fresh();if(a&&!st.redes.length)st.redes=prevRedes(a)}else if(!st)st=fresh();render()},
   close(){if(bk){const b=bk;bk=null;BK.pop(b)}closeModal()},
@@ -1359,6 +1372,17 @@ const ND=(()=>{
    const cn=navigator.connection;if(cn&&cn.type==='cellular'){st.aviso='O celular está na rede móvel (4G/5G), não no Wi-Fi do cliente. Conecte-se à rede "'+rd.ssid+'" e meça de novo.';refresh();return}
    busy=true;const b=document.getElementById('ndId');if(b)b.disabled=true;try{st.rede=await medir((i,n)=>{const x=document.getElementById('ndId');if(x)x.textContent='Medindo… '+i+'/'+n})}catch(e){st.rede={ts:iso(),online:navigator.onLine!==false,n:0,perda:100,med:null,erro:String(e&&e.message||e)}}
    if(st.rede&&st.rede.n!==undefined)st.rede.av={ssid:rd.ssid,banda:rd.banda||'',tipo:rd.tipo||''};st.ts=iso();busy=false;const x=document.getElementById('ndId');if(x){x.disabled=false;x.textContent='📡 Identificar rede (medir de novo)'}refresh()},
+  async run(){if(busy)return;const rd=st.redes[st.sel],cn=navigator.connection,tem=Object.values(st.itens).some(o=>Object.values(o).some(x=>x!==''&&x!=null));
+   let pulou='';if(!rd)pulou='nenhuma rede do local escolhida';else if(!st.conf)pulou='conexão à rede do local não confirmada';else if(cn&&cn.type==='cellular')pulou='celular na rede móvel (4G/5G)';
+   if(pulou&&!tem&&!st.rede){st.run=null;st.aviso='Nada para diagnosticar: escolha a rede do local, confirme a conexão e meça, ou preencha algum item do checklist. ('+pulou+')';refresh();const a=document.getElementById('ndRede');a&&a.scrollIntoView&&a.scrollIntoView({block:'center'});return toast('Nada para diagnosticar ainda.')}
+   busy=true;const go=document.getElementById('ndGo'),idb=document.getElementById('ndId');if(go)go.disabled=true;if(idb)idb.disabled=true;let medido=false;st.aviso='';
+   try{if(!pulou){try{st.rede=await medir((i,n)=>{if(go)go.textContent='Medindo conexão… '+i+'/'+n})}catch(e){st.rede={ts:iso(),online:navigator.onLine!==false,n:0,perda:100,med:null,erro:String(e&&e.message||e)}}
+     if(st.rede&&st.rede.n!==undefined)st.rede.av={ssid:rd.ssid,banda:rd.banda||'',tipo:rd.tipo||''};medido=true}
+    if(go)go.textContent='Analisando checklist…';await new Promise(z=>setTimeout(z,150));
+    st.run={ts:iso(),medido,pulou};st.ts=iso();
+   }finally{busy=false;const g=document.getElementById('ndGo'),i2=document.getElementById('ndId');if(g){g.disabled=false;g.textContent='▶ Executar diagnóstico (de novo)'}if(i2){i2.disabled=false;if(medido)i2.textContent='📡 Identificar rede (medir de novo)'}}
+   refresh();const r=document.getElementById('ndRun');r&&r.scrollIntoView&&r.scrollIntoView({block:'start',behavior:'smooth'});
+   if(pulou)toast('Medição da rede não feita: '+pulou+'. Analisado só o checklist.',4000)},
   addRede(){const n=(document.getElementById('ndrN').value||'').trim(),b=document.getElementById('ndrB').value,t=document.getElementById('ndrT').value;
    if(!n)return toast('Digite o nome da rede (SSID).');if(n.length>64)return toast('Nome de rede longo demais.');
    if(st.redes.some(r=>r.ssid===n&&r.banda===b))return toast('Essa rede já está na lista.');st.redes.push({ssid:n,banda:b,tipo:t});if(st.sel<0)st.sel=0;st.conf=false;st.aviso='';refreshRedes()},
