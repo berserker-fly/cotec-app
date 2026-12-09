@@ -388,7 +388,7 @@ const STC={'Pendente':'#d97706','Em Andamento':'#2563eb','Concluído':'#16a34a',
 const RESC={'Conforme':'#16a34a','Não Conforme':'#dc2626','Necessita Correção':'#d97706'};
 const MOTIVOS=['Cliente ausente','Telefone desligado','Endereço não localizado','Cliente reagendou'];
 const ITER=600000,MAXF=20,MAXT=9;
-const DEF_CFG=()=>({cidades:CITIES.map(c=>c.n),timeout:10,raio:150,fotoPx:1600,fotoQ:75,carimbo:true,gkey:'',wapp:''});
+const DEF_CFG=()=>({cidades:CITIES.map(c=>c.n),timeout:10,raio:150,fotoPx:1600,fotoQ:75,carimbo:true,gkey:'',wapp:'',srvOn:false,srvUrl:'',srvTok:''});
 const S={user:null,vault:null,users:[],cfg:null,aud:[],imp:[],view:'list',draft:null,tab:'cad',errs:{},dirty:false,tm:null,photos:[],f:{q:'',st:'',cid:'',tec:'',de:'',ate:''},dash:{de:'',ate:'',cid:'',tec:''},prev:null};
 /* ---------- UI básica ---------- */
 function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms)}
@@ -413,7 +413,7 @@ const senhaForte=s=>typeof s==='string'&&s.length>=10&&/[A-Za-z]/.test(s)&&/\d/.
 const novoCodigo=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=rand(20);return Array.from(r,x=>a[x%a.length]).join('').replace(/(.{5})(?=.)/g,'$1-')};
 /* ---------- persistência de domínio ---------- */
 async function logA(acao,ent,eid,det){try{await IDB.put('log',{ts:iso(),user:S.user?S.user.username:null,acao,ent:ent||null,eid:eid||null,det:det||null})}catch(e){}}
-async function persistAud(a){const p=await encJ(a);await IDB.put('aud',{id:a.id,...p});const i=S.aud.findIndex(x=>x.id===a.id);if(i<0)S.aud.push(a);else S.aud[i]=a}
+async function persistAud(a){const p=await encJ(a);await IDB.put('aud',{id:a.id,...p});const i=S.aud.findIndex(x=>x.id===a.id);if(i<0)S.aud.push(a);else S.aud[i]=a;if(!a.rascunho)ENV.kick()}
 async function saveCfg(){await IDB.put('kv',await encJ(S.cfg),'cfg')}
 async function saveUsers(){await IDB.put('kv',S.users,'users')}
 async function loadAll(){S.cfg=Object.assign(DEF_CFG(),await decJ(await IDB.get('kv','cfg')));S.users=(await IDB.get('kv','users'))||[];
@@ -453,7 +453,7 @@ async function doLogin(){const u=$('#lU').value.trim().toLowerCase(),p=$('#lP').
  if(!vault){lk.f++;if(lk.f>=5){lk.ate=Date.now()+15*60000;lk.f=0}await IDB.put('kv',lk,'lock:'+u);S.user=null;return aErr('Usuário ou senha inválidos.')}
  await IDB.del('kv','lock:'+u);S.vault=vault;S.user={username:usr.username,nome:usr.nome,perfil:usr.perfil};
  if($('#lR').checked)localStorage.setItem('cristal_user',u);else localStorage.removeItem('cristal_user');
- await loadAll();S.loginAt=Date.now();await logA('LOGIN','usuario',u);startTimer();S.view=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820)?'list':'central';$('#auth').classList.add('hide');$('#shell').classList.remove('hide');render();
+ await loadAll();S.loginAt=Date.now();ENV.kick();await logA('LOGIN','usuario',u);startTimer();S.view=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820)?'list':'central';$('#auth').classList.add('hide');$('#shell').classList.remove('hide');render();
  if(usr.trocar)A.senha(true)}
 async function doRecover(){const u=$('#rU').value.trim().toLowerCase(),c=$('#rC').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase(),p=$('#rP').value;
  if(!senhaForte(p))return aErr('A nova senha deve ter no mínimo 10 caracteres, com letras e números.');
@@ -463,7 +463,7 @@ async function doRecover(){const u=$('#rU').value.trim().toLowerCase(),c=$('#rC'
 function startTimer(){const go=()=>{clearTimeout(S.tm);clearTimeout(S.tw);if(S.user){const ms=Math.max(1,S.cfg.timeout)*60000;S.tm=setTimeout(()=>logout(true),ms);if(ms>=120000)S.tw=setTimeout(()=>{if(S.user)toast('Bloqueio automático por inatividade em 1 minuto. Toque na tela para continuar.',9000)},ms-60000)}};S.resetTimer=go;go()}
 ['click','keydown','touchstart','pointerdown'].forEach(e=>addEventListener(e,()=>S.resetTimer&&S.resetTimer(),{passive:true}));
 async function logout(auto){typeof CK!=='undefined'&&CK.stop();typeof GM!=='undefined'&&GM.stop();if(S.draft&&S.draft.rascunho)await flushDraft();if(S.user)await logA(auto?'SESSAO_EXPIRADA':'LOGOUT','usuario',S.user.username);
- clearTimeout(S.tm);S.resetTimer=null;S.photos.forEach(p=>URL.revokeObjectURL(p.url));Object.assign(S,{user:null,vault:null,aud:[],users:[],cfg:null,draft:null,photos:[],dirty:false,prev:null});closeModal();await renderAuth('login');if(auto)setTimeout(()=>aErr('Sessão encerrada por inatividade.'),50)}
+ clearTimeout(S.tm);ENV.stop();S.resetTimer=null;S.photos.forEach(p=>URL.revokeObjectURL(p.url));Object.assign(S,{user:null,vault:null,aud:[],users:[],cfg:null,draft:null,photos:[],dirty:false,prev:null});closeModal();await renderAuth('login');if(auto)setTimeout(()=>aErr('Sessão encerrada por inatividade.'),50)}
 
 /* ===== TELAS: lista, editor (abas), recursos de campo ===== */
 const gpsEval=a=>{const g=a.gps,c=a.cliente;if(!g)return{status:'SEM_GPS',txt:'Localização ainda não capturada.',cls:'gw'};
@@ -586,6 +586,7 @@ const exRows=()=>{const e=S.ex,b=nk(e.bai);return S.aud.filter(a=>!a.rascunho&&(
 function vFiles(){const tecs=S.users.filter(u=>u.perfil==='TECNICO'),e=S.ex;
  $('#view').innerHTML=`<section class="dc"><h3>Importar arquivo</h3><p class="mut">Formatos: <b>XLSX</b> (colunas: ID Cliente, Nome do Cliente, Cidade, Bairro, Endereço, Telefone, Data da Auditoria, Hora da Auditoria, Status Atendimento, Técnico opcional) e <b>PDF exportado por este aplicativo</b>.</p>
  <label class="btn pri big">📥 Selecionar arquivo (.xlsx / .pdf)<input type="file" accept=".xlsx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onchange="A.impFile(this)"></label><div id="prev"></div></section>
+ ${ENV.secao()}
  <section class="dc"><h3>Histórico de importações</h3><div id="hist">${histHtml()}</div></section>
  ${can.export()?`<section class="dc"><h3>Exportar relatório</h3><div class="frow"><select onchange="A.ex('cid',this.value)">${opts(S.cfg.cidades,e.cid,'Todas as cidades')}</select><input placeholder="Bairro" value="${esc(e.bai)}" oninput="A.ex('bai',this.value,1)"></div>
  <div class="frow"><select onchange="A.ex('tec',this.value)"><option value="">Todos os técnicos</option>${tecs.map(t=>`<option value="${esc(t.username)}" ${e.tec===t.username?'selected':''}>${esc(t.nome)}</option>`).join('')}</select><select onchange="A.ex('st',this.value)">${opts(STATUS,e.st,'Todos os status')}</select></div>
@@ -664,10 +665,13 @@ async function admTab(){const c=$('#admc');
  else if(S.adm==='cid'){const m=cnt(S.aud,a=>a.cliente.cidade);c.innerHTML=`<section class="dc"><div class="frow"><input id="nCid" placeholder="Nova cidade"><button class="btn pri" onclick="A.cAdd()">Adicionar</button></div><p class="mut">Lista usada no cadastro, nos filtros e na importação. Cidades fora do mapa aparecem no dashboard como “fora do mapa”.</p>${S.cfg.cidades.map(n=>`<div class="urow"><div>${esc(n)} <small class="mut">${m.get(n)||0} atend.${CITIES.some(x=>x.n===n)?' · no mapa':''}</small></div><button class="btn danger" onclick="A.cDel('${esc(n).replace(/'/g,"\\'")}')">Remover</button></div>`).join('')}</section>`}
  else if(S.adm==='cfg'){const g=S.cfg;c.innerHTML=`<section class="dc"><label>Encerrar sessão por inatividade (minutos)<input id="cTo" type="number" min="1" max="120" value="${g.timeout}"></label><label>Raio de validação de presença no endereço (metros)<input id="cRa" type="number" min="10" max="2000" value="${g.raio}"></label>
   <label>Tamanho máximo da foto (pixels)<input id="cPx" type="number" min="640" max="4000" value="${g.fotoPx}"></label><label>Qualidade JPEG (30–95)<input id="cQ" type="number" min="30" max="95" value="${g.fotoQ}"></label><label class="chk"><input type="checkbox" id="cCa" ${g.carimbo?'checked':''}> Carimbar data/hora e coordenadas na foto</label>
-  <label>Chave da API do Google (geocodificação, opcional)<input id="cGk" value="${esc(g.gkey)}" autocomplete="off"></label><label>WhatsApp corporativo (com DDI/DDD, só números)<input id="cWa" inputmode="tel" value="${esc(g.wapp)}"></label><button class="btn pri big" onclick="A.cfgSave()">Salvar configurações</button></section>`}
+  <label>Chave da API do Google (geocodificação, opcional)<input id="cGk" value="${esc(g.gkey)}" autocomplete="off"></label><label>WhatsApp corporativo (com DDI/DDD, só números)<input id="cWa" inputmode="tel" value="${esc(g.wapp)}"></label>
+  <h4>Envio ao servidor A.G.U.I.A</h4><p class="mut">Envia só o resumo de cada atendimento salvo (ID do atendimento, data, técnico, cidade, status, resultado, qualidade, tentativas e validação GPS). Dados do cliente, coordenadas, fotos, assinaturas, áudios, vídeos e observações <b>não saem do aparelho</b>. Sem internet, os atendimentos ficam na fila e vão quando a conexão voltar.</p>
+  <label class="chk"><input type="checkbox" id="cSo" ${g.srvOn?'checked':''}> Enviar resumos ao servidor</label><label>Endereço do servidor<input id="cSu" type="url" inputmode="url" placeholder="https://aguia.suaempresa.com.br" value="${esc(g.srvUrl)}" autocomplete="off"></label>
+  <label>Token deste aparelho (gerado na tela Fontes do A.G.U.I.A)<input id="cSt" type="password" autocomplete="off" placeholder="${g.srvTok?'Token salvo (deixe em branco para manter)':'cotec_…'}"></label>${g.srvTok?'<label class="chk"><input type="checkbox" id="cSx"> Remover o token salvo</label>':''}<button class="btn pri big" onclick="A.cfgSave()">Salvar configurações</button></section>`}
  else if(S.adm==='bkp')c.innerHTML=`<section class="dc"><h3>Backup e restauração</h3><p class="mut">O backup contém todos os dados <b>já criptografados</b> (AES-256) e os usuários. Para restaurar em outro aparelho é preciso conhecer a senha de um usuário do backup. Fotos aumentam bastante o tamanho do arquivo.</p>
   <button class="btn pri big" onclick="A.bkp()">💾 Gerar backup</button><label class="btn big">♻ Restaurar backup<input type="file" accept=".json,application/json" hidden onchange="A.rst(this)"></label></section>`;
- else if(S.adm==='lgpd')c.innerHTML=`<section class="dc"><h3>Privacidade (LGPD)</h3><p>Dados pessoais tratados: nome, telefone, endereço, localização e imagens do cliente, apenas para execução e auditoria do serviço. Ficam <b>somente neste aparelho</b>, criptografados; nada é enviado à internet pelo aplicativo (exceto, se você configurar, consultas ao Google).</p>
+ else if(S.adm==='lgpd')c.innerHTML=`<section class="dc"><h3>Privacidade (LGPD)</h3><p>Dados pessoais tratados: nome, telefone, endereço, localização e imagens do cliente, apenas para execução e auditoria do serviço. Ficam <b>somente neste aparelho</b>, criptografados; nada disso é enviado à internet pelo aplicativo (exceto, se você configurar, consultas ao Google). Se o envio ao servidor A.G.U.I.A estiver ligado, vai só o resumo do atendimento, sem dado pessoal do cliente: ID do atendimento, data, nome do técnico, cidade, status, resultado, qualidade, nº de tentativas e validação GPS.</p>
   <h4>Atender solicitação de titular (anonimização)</h4><div class="frow"><input id="anId" placeholder="ID Cliente"><button class="btn danger" onclick="A.anon()">Anonimizar cliente</button></div><p class="mut">Remove nome, telefone, endereço, coordenadas, fotos e assinaturas dos atendimentos desse cliente, mantendo os dados técnicos para estatística. Campos de observação livre devem ser revisados manualmente.</p>
   <h4>Apagar todos os dados deste aparelho</h4><button class="btn danger" onclick="A.wipe()">Apagar tudo</button></section>`;
  else{const L=(await IDB.all('log')).slice(-200).reverse();c.innerHTML=`<section class="dc"><h3>Registro de auditoria (últimos 200)</h3><div class="tw"><table><tr><th>Data/Hora</th><th>Usuário</th><th>Ação</th><th>Ref.</th></tr>${L.map(l=>`<tr><td>${fdh(l.ts)}</td><td>${esc(l.user||'—')}</td><td>${esc(l.acao)}</td><td>${esc(l.eid||'')}</td></tr>`).join('')}</table></div></section>`}}
@@ -1649,6 +1653,58 @@ const CK=(()=>{
  api.IC=IC;api.SHORT=SHORT;
  return api})();
 
+/* ===== ENVIO AO SERVIDOR A.G.U.I.A (contrato: docs/COTEC-ENVIO.md do A.G.U.I.A) =====
+   - Só o resumo de 9 colunas sai do aparelho (minimização na origem). Cliente, coordenadas, fotos, assinaturas,
+     áudios, vídeos e observações nunca entram no lote.
+   - A fila é derivada: um atendimento salvo (não rascunho) está pendente quando o resumo atual difere do último
+     aceito. Corrigiu no aparelho → o resumo muda → reenvia com o mesmo auditoria_id (o servidor substitui).
+   - Estado (o que já foi aceito/recusado) fica cifrado em kv 'envio', como os demais dados; o token fica em S.cfg, cifrado.
+   - Reenviar é seguro (o servidor não duplica). Falha de rede/5xx/503: espera crescente, respeitando Retry-After.
+     401/403/400/422: para e mostra o motivo, sem insistir até a configuração mudar ou alguém tocar em "Enviar agora". */
+const ENV=(()=>{const LOTE=500,ESPERA=[5,15,60,300],TEMPO=30000;
+ let st=null,busy=false,again=false,tm=null,kt=null,k=0,parado='';
+ const urlOk=u=>{try{const x=new URL(u);return x.protocol==='https:'||(x.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(x.hostname))}catch(e){return false}};
+ const tokOk=t=>/^cotec_[A-Za-z0-9_-]{43}$/.test(t);
+ const ativo=()=>!!(S.user&&S.vault&&S.cfg&&S.cfg.srvOn&&S.cfg.srvUrl&&S.cfg.srvTok);
+ const resumo=a=>({auditoria_id:a.id,data:a.data||'',tecnico:(a.tecnico&&a.tecnico.nome)||'',cidade:(a.cliente&&a.cliente.cidade)||'',status:a.status||'',resultado:a.resultado||'',qualidade:a.qualidade||'',tentativas:a.tentQtd??0,validacao_gps:gpsEval(a).status});
+ const fp=r=>JSON.stringify(Object.values(r));
+ async function carregar(){if(st)return st;let v=null;try{const r=await IDB.get('kv','envio');if(r)v=await decJ(r)}catch(e){}st=Object.assign({ok:{},rec:{},ult:null,msg:'',erro:''},v||{});return st}
+ async function gravar(vault){if(S.vault!==vault||!st)return;await IDB.put('kv',await encJ(st),'envio')}
+ function fila(){const m=new Map();for(const a of S.aud)if(!a.rascunho)m.set(a.id,a);const out=[];for(const a of m.values()){const r=resumo(a),f=fp(r);if(st.ok[a.id]===f)continue;const x=st.rec[a.id];if(x&&x.fp===f)continue;out.push({r,f})}return out} // um id por lote: o servidor recusa o lote inteiro (422) se o mesmo auditoria_id vier duas vezes
+ function pinta(){const e=document.getElementById('envSec');if(e)e.outerHTML=secao()}
+ function agenda(seg){clearTimeout(tm);tm=setTimeout(run,Math.max(1,seg)*1000)}
+ async function run(){if(busy){again=true;return}if(!ativo()||parado)return;const vault=S.vault;busy=true;
+  try{await carregar();const q=fila();if(!q.length){st.erro='';pinta();return}
+   if(navigator.onLine===false){st.erro='Sem internet: '+q.length+' atendimento(s) na fila.';pinta();return}
+   const url=S.cfg.srvUrl+'/api/cotec/auditorias',tok=S.cfg.srvTok;let novasRec=0;
+   for(let i=0;i<q.length;i+=LOTE){const parte=q.slice(i,i+LOTE),ac=new AbortController(),to=setTimeout(()=>ac.abort(),TEMPO);let res,j=null;
+    try{res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({auditorias:parte.map(x=>x.r)}),credentials:'omit',cache:'no-store',signal:ac.signal});try{j=await res.json()}catch(e){}}
+    catch(e){clearTimeout(to);st.erro='Servidor inacessível; nova tentativa em '+ESPERA[Math.min(k,ESPERA.length-1)]+' s.';await gravar(vault);agenda(ESPERA[Math.min(k++,ESPERA.length-1)]);return}
+    clearTimeout(to);if(S.vault!==vault)return;
+    if(res.status===200&&j){const rec=new Map((j.recusadas||[]).map(x=>[String(x.auditoria_id),String(x.motivo||'recusada')]));
+     for(const x of parte){const id=x.r.auditoria_id;if(rec.has(id)){st.rec[id]={fp:x.f,motivo:rec.get(id)};delete st.ok[id];novasRec++}else{st.ok[id]=x.f;delete st.rec[id]}}
+     st.ult=iso();st.erro='';k=0;await gravar(vault);continue}
+    const msg=(j&&j.erro)||('resposta '+res.status);
+    if(res.status===503||res.status>=500){const ra=parseInt(res.headers.get('Retry-After'),10),w=Math.max(isFinite(ra)?ra:0,ESPERA[Math.min(k++,ESPERA.length-1)]);st.erro='Servidor ocupado ('+msg+'); nova tentativa em '+w+' s.';await gravar(vault);agenda(w);return}
+    parado=res.status===401?'Token do aparelho inválido ou revogado. Peça um novo token ao gestor (tela Fontes do A.G.U.I.A) e salve em Admin > Configurações.':res.status===403?'O envio do COTEC está desligado pelo gestor no servidor.':'O servidor recusou o lote: '+msg;
+    st.erro=parado;await gravar(vault);await logA('ENVIO_SERVIDOR_FALHOU','envio',null,{status:res.status});toast(parado,7000);return}
+   st.msg=q.length+' resumo(s) enviados em '+fdh(st.ult)+(novasRec?'; '+novasRec+' recusado(s)':'')+'.';await gravar(vault);await logA('ENVIO_SERVIDOR','envio',null,{itens:q.length,recusadas:novasRec});
+   if(novasRec)toast(novasRec+' atendimento(s) recusado(s) pelo servidor. Veja o motivo em Arquivos.',6000)}
+  catch(e){console.error('envio',e);if(st)st.erro='Falha no envio: '+String(e&&e.message||e).slice(0,120)}
+  finally{busy=false;pinta();if(again){again=false;kick()}}}
+ function kick(){if(!ativo())return;clearTimeout(kt);kt=setTimeout(run,2000)}
+ function agora(){parado='';k=0;clearTimeout(tm);run()}
+ function stop(){clearTimeout(tm);clearTimeout(kt);st=null;busy=false;again=false;k=0;parado=''}
+ async function reset(){parado='';k=0;await carregar();st.ok={};st.rec={};st.erro='';await gravar(S.vault)}
+ function secao(){const c=S.cfg||{};if(!c.srvOn&&!c.srvUrl)return'<div id="envSec"></div>';
+  if(!st){carregar().then(pinta);return'<div id="envSec"></div>'}
+  const q=fila(),rec=visible().filter(a=>!a.rascunho&&st.rec[a.id]&&st.rec[a.id].fp===fp(resumo(a)));
+  return`<section class="dc" id="envSec"><h3>Envio ao servidor</h3><p class="mut">Vai só o resumo do atendimento (sem dados do cliente, fotos, assinaturas ou áudios). ${c.srvOn?'':'<b>Desligado em Admin &gt; Configurações.</b>'}</p>
+  <p><b>${q.length}</b> na fila · último envio: ${st.ult?fdh(st.ult):'nunca'}</p>${st.erro?`<div class="gst gbad">${esc(st.erro)}</div>`:st.msg?`<p class="mut">${esc(st.msg)}</p>`:''}
+  ${rec.length?`<h4>Recusados pelo servidor (${rec.length})</h4>${rec.slice(0,50).map(a=>`<div class="hrow"><b>${osCode(a)}</b><small>${fdata(a.data)} · ${esc(a.cliente.cidade||'')} · ${esc(st.rec[a.id].motivo)}</small></div>`).join('')}<p class="mut">Corrija o atendimento e salve de novo: ele volta para a fila.</p>`:''}
+  ${c.srvOn?`<button class="btn pri" onclick="A.envAgora()" ${busy?'disabled':''}>⇪ Enviar agora</button>`:''}</section>`}
+ return{kick,agora,stop,reset,secao,urlOk,tokOk,resumo}})();
+
 const A={
  ...RETA,
  setup:doSetup,login:doLogin,recover:doRecover,
@@ -1715,8 +1771,12 @@ const A={
  async uPerfil(u,v){const x=S.users.find(y=>y.username===u);if(x.perfil==='ADMIN'&&v!=='ADMIN'&&S.users.filter(y=>y.perfil==='ADMIN'&&y.ativo).length<2){toast('É preciso manter ao menos um administrador ativo.');return admTab()}x.perfil=v;await saveUsers();await logA('PERFIL_ALTERADO','usuario',u,{perfil:v});admTab()},
  async cAdd(){const n=$('#nCid').value.trim();if(!n)return;if(S.cfg.cidades.some(c=>nk(c)===nk(n)))return toast('Cidade já cadastrada.');S.cfg.cidades.push(n);S.cfg.cidades.sort((a,b)=>a.localeCompare(b,'pt-BR'));await saveCfg();await logA('CIDADE_ADICIONADA','cidade',n);admTab()},
  async cDel(n){if(S.aud.some(a=>a.cliente.cidade===n))return toast('Há atendimentos nesta cidade; não é possível remover.');if(S.cfg.cidades.length<2)return toast('Mantenha ao menos uma cidade.');S.cfg.cidades=S.cfg.cidades.filter(c=>c!==n);await saveCfg();await logA('CIDADE_REMOVIDA','cidade',n);admTab()},
+ envAgora(){ENV.agora()},
  async cfgSave(){const n=(id,lo,hi)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=lo&&v<=hi?v:null},t=n('#cTo',1,120),r=n('#cRa',10,2000),p=n('#cPx',640,4000),q=n('#cQ',30,95);if([t,r,p,q].some(x=>x===null))return toast('Valores fora dos limites permitidos.');
-  Object.assign(S.cfg,{timeout:t,raio:r,fotoPx:p,fotoQ:q,carimbo:$('#cCa').checked,gkey:$('#cGk').value.trim(),wapp:$('#cWa').value.replace(/\D/g,'')});await saveCfg();S.resetTimer&&S.resetTimer();await logA('CONFIG_ALTERADA','configuracoes');toast('Configurações salvas.')},
+  const su=$('#cSu').value.trim().replace(/\/+$/,''),st=$('#cSt').value.trim(),sx=$('#cSx')&&$('#cSx').checked,so=$('#cSo').checked,tk=sx?'':(st||S.cfg.srvTok);
+  if(su&&!ENV.urlOk(su))return toast('Endereço do servidor inválido: use https:// (ex.: https://aguia.suaempresa.com.br).',6000);if(st&&!ENV.tokOk(st))return toast('Token inválido: copie o token completo, que começa com cotec_.',6000);if(so&&(!su||!tk))return toast('Para enviar ao servidor, informe o endereço e o token do aparelho.',6000);
+  const mudouSrv=su!==S.cfg.srvUrl||tk!==S.cfg.srvTok;
+  Object.assign(S.cfg,{timeout:t,raio:r,fotoPx:p,fotoQ:q,carimbo:$('#cCa').checked,gkey:$('#cGk').value.trim(),wapp:$('#cWa').value.replace(/\D/g,''),srvOn:so,srvUrl:su,srvTok:tk});await saveCfg();S.resetTimer&&S.resetTimer();await logA('CONFIG_ALTERADA','configuracoes',null,mudouSrv?{servidor:su||null,token:tk?'definido':'removido'}:null);if(mudouSrv)await ENV.reset();ENV.kick();toast('Configurações salvas.');admTab()},
  async bkp(){const dump={v:1,app:'cristal-auditoria',ts:iso(),kv:{},st:{}};for(const k of['users','rec','cfg'])dump.kv[k]=await IDB.get('kv',k);for(const s of['aud','foto','ass','imp','log','audio','video'])dump.st[s]=await IDB.all(s);
   const json=JSON.stringify(dump,(k,v)=>v instanceof Uint8Array?{$b:b64e(v)}:v);await logA('BACKUP','sistema');await entregarArquivo(TE.encode(json),'backup_cotec_auditoria_'+hoje()+'.json','application/json')},
  async rst(el){const f=el.files[0];el.value='';if(!f)return;let d;try{d=JSON.parse(await f.text(),(k,v)=>v&&typeof v==='object'&&typeof v.$b==='string'?b64d(v.$b):v)}catch(e){return toast('Arquivo de backup inválido.')}
@@ -1732,7 +1792,7 @@ const A={
  async wipeOk(){if($('#wT').value.trim()!=='APAGAR')return toast('Digite APAGAR para confirmar.');IDB.db.close();await new Promise(r=>{const q=indexedDB.deleteDatabase('cristal_auditoria');q.onsuccess=q.onerror=q.onblocked=r});localStorage.removeItem('cristal_user');location.reload()}};
 window.A=A;
 const updNet=()=>{const n=$('#net');if(n){n.textContent=navigator.onLine?'Online':'Offline';n.className='chip '+(navigator.onLine?'on':'off')}};
-addEventListener('online',updNet);addEventListener('offline',updNet);
+addEventListener('online',()=>{updNet();ENV.kick()});addEventListener('offline',updNet);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushDraft()});
 (async()=>{if(!window.crypto||!crypto.subtle||!window.indexedDB){document.body.innerHTML='<p style="padding:24px;font:16px sans-serif">Este navegador não oferece criptografia/armazenamento seguro para este aplicativo. Abra o arquivo diretamente no Google Chrome (não por visualizadores internos de aplicativos).</p>';return}
  try{await IDB.open()}catch(e){document.body.innerHTML='<p style="padding:24px;font:16px sans-serif">Não foi possível abrir o armazenamento local. Saia do modo anônimo e tente novamente no Google Chrome.</p>';return}
